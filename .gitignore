@@ -1,0 +1,36 @@
+# Dependency-lər
+node_modules/
+
+# Build/Output folder-lar
+dist/
+build/
+out/
+
+# Zip və arxiv fayllar
+*.zip
+*.tar
+*.tar.gz
+
+# Environment config-ləri
+.env
+.env.local
+.env.*.local
+
+# Log və debug faylları
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Sistem spesifik
+.DS_Store
+Thumbs.db
+
+# IDE konfiqləri
+.vscode/
+.idea/
+
+# Git history-dən çıxardığın böyük fayllar
+dist.zip
+
+*.asar
+electron-builder.json

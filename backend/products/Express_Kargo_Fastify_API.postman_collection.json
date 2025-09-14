@@ -1,0 +1,438 @@
+{
+  "info": {
+    "name": "Express Kargo Fastify API",
+    "description": "Express Kargo sistemi için Fastify API endpoint'leri",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://72.60.37.53/:9110",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Konteynerler",
+      "item": [
+        {
+          "name": "Get All Containers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/containers-name",
+              "host": ["{{baseUrl}}"],
+              "path": ["containers-name"]
+            }
+          }
+        },
+        {
+          "name": "Get Containers Main",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/get-containers-main",
+              "host": ["{{baseUrl}}"],
+              "path": ["get-containers-main"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Müşteriler",
+      "item": [
+        {
+          "name": "Get Customer Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/musteri-detalli?userCode=12345",
+              "host": ["{{baseUrl}}"],
+              "path": ["musteri-detalli"],
+              "query": [
+                {
+                  "key": "userCode",
+                  "value": "12345"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Customers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/get-customers",
+              "host": ["{{baseUrl}}"],
+              "path": ["get-customers"]
+            }
+          }
+        },
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/get-users",
+              "host": ["{{baseUrl}}"],
+              "path": ["get-users"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ürünler",
+      "item": [
+        {
+          "name": "Get Products (Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/get-products?page=1&limit=20&search=test",
+              "host": ["{{baseUrl}}"],
+              "path": ["get-products"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "search",
+                  "value": "test"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/get-all-products",
+              "host": ["{{baseUrl}}"],
+              "path": ["get-all-products"]
+            }
+          }
+        },
+        {
+          "name": "Get Product Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/get-product-stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["get-product-stats"]
+            }
+          }
+        },
+        {
+          "name": "Get Unique Values",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/get-unique-values?field=kod",
+              "host": ["{{baseUrl}}"],
+              "path": ["get-unique-values"],
+              "query": [
+                {
+                  "key": "field",
+                  "value": "kod"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save Products",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"products\": [\n    {\n      \"id\": 1,\n      \"kod\": \"12345\",\n      \"alici\": \"Müşteri Adı\",\n      \"total_qiymet\": 100.50,\n      \"odenen\": 50.00,\n      \"action\": \"update\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/save-products",
+              "host": ["{{baseUrl}}"],
+              "path": ["save-products"]
+            }
+          }
+        },
+        {
+          "name": "Export Products Excel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filters\": {\n    \"search\": \"test\",\n    \"startDate\": \"2024-01-01\",\n    \"endDate\": \"2024-12-31\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/export-products-excel",
+              "host": ["{{baseUrl}}"],
+              "path": ["export-products-excel"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kasa",
+      "item": [
+        {
+          "name": "Get Joined Kassa Payments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/get-joined-kassa-payments?musteri_kodu=123&startDate=2024-01-01",
+              "host": ["{{baseUrl}}"],
+              "path": ["get-joined-kassa-payments"],
+              "query": [
+                {
+                  "key": "musteri_kodu",
+                  "value": "123"
+                },
+                {
+                  "key": "startDate",
+                  "value": "2024-01-01"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Joined Kassa Payments",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kassa\": [\n    {\n      \"id\": 1,\n      \"mebleg\": 100.00,\n      \"musteri_kodu\": \"12345\"\n    }\n  ],\n  \"payments\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/update-joined-kassa-payments",
+              "host": ["{{baseUrl}}"],
+              "path": ["update-joined-kassa-payments"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "İndirimler",
+      "item": [
+        {
+          "name": "Get Discount",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/discount?program_name=default",
+              "host": ["{{baseUrl}}"],
+              "path": ["discount"],
+              "query": [
+                {
+                  "key": "program_name",
+                  "value": "default"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Discount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"program_id\": 1,\n  \"program_name\": \"default\",\n  \"discount_amount\": 50.00\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/discount",
+              "host": ["{{baseUrl}}"],
+              "path": ["discount"]
+            }
+          }
+        },
+        {
+          "name": "Apply Container Discount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"containerNumber\": \"CONT001\",\n  \"fisFromClient\": \"FIS123\",\n  \"requested\": 25.00,\n  \"qeyd\": \"Test indirimi\",\n  \"kassa_adi\": \"Ana Kasa\",\n  \"emeliyyati_eden\": \"Admin\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/apply-container-discount",
+              "host": ["{{baseUrl}}"],
+              "path": ["apply-container-discount"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Erişim",
+      "item": [
+        {
+          "name": "Get Access",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/access?program=default",
+              "host": ["{{baseUrl}}"],
+              "path": ["access"],
+              "query": [
+                {
+                  "key": "program",
+                  "value": "default"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Accesses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/accesses",
+              "host": ["{{baseUrl}}"],
+              "path": ["accesses"]
+            }
+          }
+        },
+        {
+          "name": "Create/Update Access",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"program_title\": \"default\",\n  \"anbar_module\": 1,\n  \"user_module\": 1,\n  \"kontainer_module\": 1,\n  \"audit_module\": 0,\n  \"muhasib_module\": 0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/access",
+              "host": ["{{baseUrl}}"],
+              "path": ["access"]
+            }
+          }
+        },
+        {
+          "name": "Update Access",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"admin\",\n  \"field\": \"anbar_module\",\n  \"value\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/update-access",
+              "host": ["{{baseUrl}}"],
+              "path": ["update-access"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Konfigürasyon",
+      "item": [
+        {
+          "name": "Get Config",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/config?program_name=default",
+              "host": ["{{baseUrl}}"],
+              "path": ["config"],
+              "query": [
+                {
+                  "key": "program_name",
+                  "value": "default"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "İstatistikler",
+      "item": [
+        {
+          "name": "Get Container Discounts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/container-discounts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "container-discounts"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

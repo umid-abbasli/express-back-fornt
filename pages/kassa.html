@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="az">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Kassa Sistemi</title>
+    <!-- TOASTR -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/spectre.css/0.5.9/spectre.min.css"
+    />
+    <style>
+      #toast-container.toast-top-right {
+        top: 100px !important;
+        right: 12px;
+      }
+    </style>
+    <style>
+      body {
+        padding: 2rem;
+        font-family: sans-serif;
+      }
+      .main_row {
+        display: flex;
+        gap: 2rem;
+      }
+
+      .main_left,
+      .main_right {
+        flex: 1;
+      }
+
+      .mehsul-list {
+        max-height: 300px;
+        overflow-y: auto;
+        background: #f8f8f8;
+        padding: 1rem;
+        border-radius: 4px;
+        margin: 0;
+      }
+
+      .total-info {
+        font-weight: bold;
+        background: #eef;
+        padding: 1rem;
+        border-radius: 4px;
+        margin-top: 1rem;
+      }
+      #apiSwitcher {
+        background: #f8fafd;
+        border-radius: 14px;
+        padding: 8px 10px;
+        box-shadow: 0 2px 8px 0 rgba(40, 48, 80, 0.05);
+        width: fit-content;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .api-btn {
+        border: none;
+        outline: none;
+        background: #fff;
+        color: #222b45;
+        font-weight: 500;
+        font-size: 15px;
+        border-radius: 10px;
+        padding: 8px 18px;
+        box-shadow: 0 1px 4px rgba(30, 40, 80, 0.07);
+        transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        opacity: 0.9;
+      }
+      .api-btn:hover {
+        background: #e8f5ff;
+        opacity: 1;
+        color: #0073e6;
+        transform: translateY(-1px) scale(1.03);
+      }
+      .api-btn.active,
+      .api-btn.selected {
+        background: linear-gradient(90deg, #0073e6 60%, #44c8f5 100%);
+        color: #fff;
+        box-shadow: 0 2px 6px rgba(44, 130, 201, 0.09);
+        opacity: 1;
+        font-weight: 600;
+      }
+    </style>
+    <script>
+      // Default port (əgər heç biri seçilməyibsə)
+      const DEFAULT_PORT = "2525";
+      function getSelectedPort() {
+        return localStorage.getItem("apiPort") || DEFAULT_PORT;
+      }
+      function setSelectedPort(port) {
+        localStorage.setItem("apiPort", port);
+      }
+
+      // Dinamik API URL qurucu
+      function getApiUrl(path) {
+        const port = getSelectedPort();
+        return `http://72.60.37.53:${port}${path}`;
+      }
+
+      // Button Eventləri
+      document.addEventListener("DOMContentLoaded", function () {
+        // Mövcud portu seçili kimi göstər
+        document.querySelectorAll(".api-btn").forEach((btn) => {
+          if (btn.dataset.port === getSelectedPort()) {
+            btn.style.background = "#4caf50";
+            btn.style.color = "white";
+          }
+          btn.onclick = function () {
+            setSelectedPort(btn.dataset.port);
+            // Button style update
+            document.querySelectorAll(".api-btn").forEach((b) => {
+              b.style.background = "";
+              b.style.color = "";
+            });
+            btn.style.background = "#4caf50";
+            btn.style.color = "white";
+            window.location.reload(); // refreshlə port dəyişikliyi tətbiq olunsun
+          };
+        });
+      });
+    </script>
+
+    <script src="../assets/js/access.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <link rel="stylesheet" href="../assets/css/kassa.css" />
+  </head>
+  <body>
+    <div class="head" style="flex-wrap: wrap">
+      <h2>KASSA - Eməliyyat Paneli</h2>
+      <!-- Naviqasiya -->
+      <nav id="mainNav">
+        <a
+          class="nav-button"
+          style="display: none"
+          href="page1.html"
+          data-access="kassa-emeliyyat"
+        >
+          <i class="fa-solid fa-boxes-stacked"></i>
+          <span>Anbar modulu</span>
+        </a>
+        <!-- Gələcəkdə daha çox modul əlavə oluna bilər -->
+      </nav>
+      <div
+        id="apiSwitcher"
+        style="
+          margin: 20px 0 16px;
+          display: flex;
+          gap: 10px;
+          flex: 0 0 100%;
+          justify-content: center;
+        "
+      >
+        <button data-port="2525" class="api-btn">Türkiyə</button>
+        <button data-port="2535" class="api-btn">Yiwu</button>
+        <button data-port="2545" class="api-btn">Guangzhou</button>
+        <button data-port="2555" class="api-btn">Dubai</button>
+      </div>
+
+      <script>
+        window.addEventListener("DOMContentLoaded", async () => {
+          const title = localStorage.getItem("accessTitle");
+          if (!title) return;
+
+          try {
+            const res = await fetch(
+              `http://72.60.37.53:2521/access-user?title=${encodeURIComponent(
+                title
+              )}`
+            );
+            const data = await res.json();
+
+            if (!Array.isArray(data) || !data.length) {
+              console.warn("🚫 Access məlumatı gəlmədi");
+              return;
+            }
+
+            const access = data[0];
+
+            // 🔥 MAX_DISCOUNT-i yenilə
+            localStorage.setItem("maxDiscount", access.endirim_meblegi || 100);
+
+            // 🔍 Bütün [data-access] olan elementləri yoxla
+            document.querySelectorAll("[data-access]").forEach((el) => {
+              const key = el.getAttribute("data-access");
+              if (access[key] !== 1) {
+                el.remove(); // icazəsi olmayan modulu DOM-dan sil
+              }
+            });
+
+            // 🧼 Əgər yalnız kassa varsa, mainNav silinsin
+            const accessKeys = Object.keys(access);
+            const accessValues = accessKeys
+              .filter((k) => typeof access[k] === "number" && k !== "kassa")
+              .map((k) => access[k]);
+
+            const onlyKassa =
+              access.kassa === 1 && accessValues.every((v) => v === 0);
+
+            if (onlyKassa) {
+              document.getElementById("mainNav")?.remove();
+              console.log("🧹 Yalnız kassa icazəsi var, navbar silindi.");
+            }
+          } catch (err) {
+            console.error("❌ Access yoxlanarkən xəta:", err);
+          }
+        });
+      </script>
+    </div>
+    <div class="main main_row">
+      <div class="main_left">
+        <div class="main_right_content">
+          <h2>Kassa Əməliyyatı</h2>
+          <div class="form-group search_customer" style="position: relative">
+            <label for="customerSearch"
+              ><span>Müştəri axtar:</span>
+              <button
+                onclick="localStorage.removeItem('selectedCustomer'); location.reload();"
+              >
+                🔁 Müştəri sıfırla
+              </button>
+            </label>
+            <input
+              type="text"
+              id="customerSearch"
+              class="form-input"
+              placeholder="Ad və ya kod ilə axtar"
+            />
+            <ul id="customerSuggestions" class="menu"></ul>
+          </div>
+          <h5>Məhsullar</h5>
+          <div class="form-group" style="margin-bottom: 12px">
+            <input
+              type="text"
+              id="fisFilterInput"
+              class="form-input"
+              placeholder="FİŞ-ə görə filtrlə"
+              style="width: 200px; display: inline-block; margin-right: 10px"
+            />
+
+            <input
+              type="text"
+              id="containerFilterInput"
+              class="form-input"
+              placeholder="Konteyner nömrəsinə görə filtrlə"
+              style="width: 200px; display: inline-block"
+            />
+          </div>
+
+          <div class="product_list_table">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>Seç</th>
+                  <th>FİŞ</th>
+                  <th>Konteyner</th>
+                  <th>Kodu</th>
+                  <th>Ümumi Qiymət</th>
+                  <th>Ödənilib</th>
+                  <th>Qalıq</th>
+                  <th>Qiymət</th>
+                  <th>Qutu</th>
+                  <th>Çəki (kg)</th>
+                  <th>Kub (m³)</th>
+                  <th>Ödəniş</th>
+                  <th>Endirim</th>
+                  <th>Extra Fee</th>
+                  <th>Extra Açıqlama</th>
+                  <th>Açıqlama</th>
+                  <th>Tarix (Əlavə)</th>
+                </tr>
+              </thead>
+              <tbody id="productList"></tbody>
+            </table>
+          </div>
+          <div class="export_buttons">
+            <button id="exportPayments" class="export_button">
+              <img src="../assets/icons/save-instagram.png" alt="" /> Məhsul
+              ödənişlərini çıxar
+            </button>
+            <button id="exportTransactions" class="export_button export_kassa">
+              <img src="../assets/icons/save-instagram.png" alt="" /> Son
+              ödənişləri çıxar
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="main_right">
+        <div class="form-group">
+          <div class="total-info">
+            Toplam Borc: <span id="totalDebt">0</span> USD Ödənilən:
+            <span id="paid">0</span> USD Qalıq Borc:
+            <span id="remaining">0</span> USD Depozit:
+            <span id="deposit">0</span> USD
+          </div>
+        </div>
+        <div class="form_inputs">
+          <div class="form-group">
+            <label for="kassaSelect">Kassa Adı:</label>
+            <select id="kassaSelect" class="form-select">
+              <option value="">Kassa seçin...</option>
+              <option value="yiwu">Yiwu Kassa</option>
+              <option value="guanzhou">Guangzhou Kassa</option>
+              <option value="sederek">Sederek Kassa</option>
+              <option value="bine">Bine Kassa</option>
+              <option value="merkezi">Merkezi Kassa</option>
+              <option value="Bank">Bank</option>
+              <option value="turkiye">Türkiye Kassa</option>
+              <option value="dubai">Dubai Kassa</option>
+              <option value="Depozit kassa">Depozit kassa</option>
+              <option value="Endirim">Endirim</option>
+              <option value="qara_siyah">Qara Siyah</option>
+            </select>
+            <small class="form-text text-muted">
+              API port-a görə avtomatik seçilir. Dəyişdirmək üçün başqa seçin.
+            </small>
+          </div>
+          <div class="form-group">
+            <label for="evrakNo">Evrak No:</label>
+            <input type="text" id="evrakNo" class="form-input" readonly />
+          </div>
+          <div class="form-group">
+            <label>Döviz Növü:</label>
+            <select id="dovizNovu" disabled class="form-select">
+              <option value="USD">USD</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Kurs:</label>
+            <input
+              type="number"
+              id="dovizKursu"
+              value="1"
+              class="form-input"
+              step="0.0001"
+              disabled
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Döviz Məbləği:</label>
+            <input type="number" id="dovizMebleg" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label for="grup">Grup:</label>
+            <select id="odenis_qrup" class="form-select">
+              <option value="PEREVOD">ÖDENİŞ</option>
+              <option value="DEPOZIT">DEPOZIT</option>
+              <option value="ENDIRIM">ENDİRİM</option>
+              <!-- <option value="AVANS">AVANS</option> -->
+            </select>
+          </div>
+          <div class="odenis">
+            <div class="form-group">
+              <label>Nağd:</label>
+              <input
+                type="text"
+                id="cash"
+                inputmode="decimal"
+                class="form-input"
+              />
+            </div>
+            <div class="form-group">
+              <label>Kart:</label>
+              <input type="number" id="card" class="form-input" min="0" />
+            </div>
+
+            <div class="form-group">
+              <label>Bank:</label>
+              <input type="number" id="bank" class="form-input" min="0" />
+            </div>
+
+            <div class="form-group">
+              <label
+                >Depozit:
+                <span id="depozitWarning" style="color: red; display: none"
+                  >Depozitdə daxil etdiyiniz qədər vəsait yoxdur !</span
+                ></label
+              >
+              <input
+                type="number"
+                id="depositPayment"
+                class="form-input"
+                min="0"
+              />
+            </div>
+            <!-- <div class="form-group">
+              <label for="endirim">Endirim:</label>
+              <input
+                type="number"
+                id="endirim"
+                class="form-input product-endirim-input"
+                min="0"
+                value="0"
+              />
+            </div> -->
+
+            <div class="form-group">
+              <label>Qeyd:</label>
+              <input type="text" id="qeyd" class="form-input" />
+            </div>
+
+            <button
+              id="savePayment"
+              class="btn btn-primary kassa_button"
+              style="display: none; justify-content: center; width: 100%"
+            >
+              Ödəməni Yadda Saxla
+            </button>
+          </div>
+          <div class="endirim" style="display: none">
+            <div class="form-group">
+              <label>Konteyner nömrəsi:</label>
+              <input
+                type="text"
+                id="endirim_container"
+                class="form-input"
+                placeholder="Məs: GUA-2025-001"
+              />
+            </div>
+
+            <!-- 🆕 Məhsul fişi -->
+            <div class="form-group">
+              <input type="text" id="musteri_checked" style="display: none" />
+              <label>Məhsul fişi:</label>
+              <input
+                type="text"
+                id="endirim_fis"
+                class="form-input"
+                placeholder="məs: 6578, MT2456"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Məbləğ (nağd):</label>
+              <input
+                type="number"
+                id="endirim_cash"
+                class="form-input"
+                min="0"
+                step="0.01"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Qeyd:</label>
+              <textarea
+                id="endirim_note"
+                class="form-input"
+                rows="2"
+                placeholder="Qısa qeyd..."
+              ></textarea>
+            </div>
+
+            <button
+              id="submitEndirim"
+              class="btn btn-warning kassa_button"
+              style="justify-content: center; width: 100%"
+            >
+              Endirim et
+            </button>
+          </div>
+
+          <div class="depozit" style="display: none">
+            <div class="form-group">
+              <label>Nağd:</label>
+              <input
+                type="number"
+                id="depozit_cash"
+                class="form-input"
+                min="0"
+              />
+            </div>
+            <div class="form-group">
+              <label>Qeyd:</label>
+              <textarea
+                id="depozit_qeyd"
+                class="form-input"
+                rows="2"
+                placeholder="Məs: müştəri depozit artırdı"
+              ></textarea>
+            </div>
+
+            <button
+              id="submitDepozit"
+              class="btn btn-primary kassa_button"
+              style="display: none; justify-content: center; width: 100%"
+            >
+              depozit elave et
+            </button>
+          </div>
+          <div class="avans" style="display: none">
+            <label for="avans_product_id">Məhsul ID:</label>
+            <input
+              type="number"
+              id="avans_product_id"
+              placeholder="Məhsulun ID-si"
+            />
+
+            <label for="avans_cash">Avans məbləği:</label>
+            <input type="number" id="avans_cash" placeholder="USD" />
+
+            <button id="submitAvans" class="kassa_button">
+              Avansı əlavə et
+            </button>
+          </div>
+        </div>
+      </div>
+      <button id="showKassaModal" class="kassa-modal-btn">
+        Bütün Kassalar (TR, Guanzhou, GUA)
+      </button>
+      <!-- Modal (başlanğıcda gizli) -->
+      <div id="kassaModal" class="kassa-modal-bg" style="display: none">
+        <div class="kassa-modal">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            "
+          >
+            <h2 style="margin: 0">Bütün Kassalar</h2>
+            <button
+              id="closeKassaModal"
+              style="font-size: 22px; border: none; background: transparent"
+            >
+              ✖️
+            </button>
+          </div>
+          <div id="kassaTables" style="margin: 20px 0 10px 0"></div>
+          <button id="exportAllToExcel" class="export-btn">Excelə Yüklə</button>
+        </div>
+      </div>
+      <style>
+        .kassa-modal-bg {
+          position: fixed;
+          left: 0;
+          top: 0;
+          width: 100vw;
+          height: 100vh;
+          background: rgba(24, 36, 56, 0.28);
+          z-index: 1000;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: background 0.22s;
+          backdrop-filter: blur(5px);
+        }
+
+        .kassa-modal {
+          background: #f4f6fa;
+          border-radius: 18px;
+          min-width: 60vw;
+          max-width: 95vw;
+          min-height: 38vh;
+          max-height: 89vh;
+          overflow-y: auto;
+          box-shadow: 0 8px 40px #22335724, 0 2px 14px #1847a814;
+          padding: 38px 38px 30px 38px;
+          position: relative;
+          animation: modalEnter 0.28s cubic-bezier(0.77, 0, 0.18, 1) 1;
+          border: 1.7px solid #e6e8ec;
+          font-family: "Segoe UI", "Arial", sans-serif;
+        }
+
+        @keyframes modalEnter {
+          from {
+            opacity: 0;
+            transform: translateY(70px) scale(0.97);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+
+        .kassa-modal h2 {
+          margin: 0 0 14px 0;
+          font-size: 27px;
+          color: #243e61;
+          font-weight: 800;
+          letter-spacing: 0.01em;
+          border-bottom: 1.5px solid #e0e7ef;
+          padding-bottom: 9px;
+        }
+
+        #closeKassaModal {
+          font-size: 27px;
+          color: #6c89ab;
+          border: none;
+          background: transparent;
+          cursor: pointer;
+          padding: 2px 9px;
+          border-radius: 50%;
+          transition: background 0.14s, color 0.13s;
+          float: right;
+          margin-left: 10px;
+        }
+        #closeKassaModal:hover {
+          background: #e5eeff;
+          color: #2a63ab;
+        }
+
+        .kassa-modal table {
+          width: 100%;
+          border-collapse: separate;
+          border-spacing: 0;
+          background: #fff;
+          border-radius: 10px;
+          box-shadow: 0 2px 10px #d8e8fc22;
+          margin-bottom: 34px;
+          overflow: hidden;
+          border: 1.2px solid #e2e6ea;
+          font-family: inherit;
+        }
+
+        .kassa-modal th {
+          background: linear-gradient(90deg, #e7effc 70%, #f6faff 100%);
+          color: #1e335a;
+          font-weight: 700;
+          font-size: 15.3px;
+          padding: 10px 15px;
+          border-bottom: 2.5px solid #c8d8ef;
+          border-right: 1.5px solid #dde4ee;
+          text-align: left;
+          letter-spacing: 0.03em;
+          user-select: none;
+        }
+        .kassa-modal th:last-child {
+          border-right: none;
+        }
+
+        .kassa-modal td {
+          padding: 9px 15px;
+          background: #fff;
+          border-bottom: 1.1px solid #ebf0f7;
+          border-right: 1px solid #f2f3f7;
+          font-size: 15px;
+          color: #2b3654;
+          vertical-align: middle;
+          font-weight: 400;
+          transition: background 0.13s;
+          line-height: 1.35em;
+        }
+        .kassa-modal td:last-child {
+          border-right: none;
+        }
+
+        .kassa-modal tr:last-child td {
+          border-bottom: none;
+        }
+
+        .kassa-modal tr:nth-child(even) td {
+          background: #f8fafd;
+        }
+        .kassa-modal tr:hover td {
+          background: #e6f1fa !important;
+          color: #1847a8 !important;
+        }
+
+        .kassa-table-title {
+          font-size: 19px;
+          font-weight: 700;
+          margin-bottom: 10px;
+          margin-top: 12px;
+          color: #1847a8;
+          letter-spacing: 0.01em;
+          padding-left: 2px;
+        }
+
+        .kassa-modal-btn,
+        .export-btn {
+          border: none;
+          border-radius: 8px;
+          padding: 9px 24px;
+          background: linear-gradient(90deg, #185fd1 65%, #43adfa 100%);
+          color: #fff;
+          font-weight: 700;
+          cursor: pointer;
+          margin-top: 18px;
+          margin-bottom: 8px;
+          box-shadow: 0 2px 8px #185fd117;
+          font-size: 15.7px;
+          transition: background 0.17s, box-shadow 0.11s, transform 0.13s;
+          letter-spacing: 0.01em;
+        }
+        .kassa-modal-btn:hover,
+        .export-btn:hover {
+          background: linear-gradient(90deg, #15438b 60%, #2186d9 100%);
+          box-shadow: 0 4px 18px #15438b1a;
+          transform: translateY(-2px) scale(1.03);
+        }
+
+        ::-webkit-scrollbar-thumb {
+          background: #e2e7ee;
+          border-radius: 7px;
+        }
+        ::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .kassa-modal::-webkit-scrollbar {
+          width: 7px;
+        }
+        .kassa-modal::-webkit-scrollbar-thumb {
+          background: #e0e6ef;
+        }
+
+        @media (max-width: 800px) {
+          .kassa-modal {
+            min-width: 99vw !important;
+            max-width: 99vw !important;
+            padding: 13px 3vw 12px 3vw;
+          }
+          .kassa-modal h2 {
+            font-size: 19px;
+          }
+          .kassa-table-title {
+            font-size: 15px;
+          }
+          .kassa-modal-btn,
+          .export-btn {
+            font-size: 13.8px;
+            padding: 8px 3vw;
+          }
+        }
+      </style>
+
+      <script>
+        // 🔧 Helper: localStorage → ədəd
+        function getMaxDiscount() {
+          const v = parseFloat(localStorage.getItem("maxDiscount"));
+          return Number.isFinite(v) && v > 0 ? v : 100; // fallback 100
+        }
+
+        function clampToMax(input, max) {
+          let val = parseFloat(input.value);
+          if (!Number.isFinite(val) || val < 0) val = 0;
+          if (val > max) {
+            input.value = max;
+            if (window.toastr) {
+              toastr.warning(`Endirim ${max} məbləğini keçə bilməz!`);
+            }
+          }
+        }
+
+        function applyEndirimLimits(enabled) {
+          const cashInp = document.getElementById("endirim_cash");
+          const dovizInp = document.getElementById("dovizMebleg");
+          if (!cashInp || !dovizInp) return;
+
+          const max = getMaxDiscount();
+
+          // Təmizlə: əvvəlki event-ləri ləğv etmək üçün yeni handler-lər təyin edəcəyik
+          cashInp.oninput = null;
+          dovizInp.oninput = null;
+          cashInp.removeAttribute("max");
+          dovizInp.removeAttribute("max");
+
+          if (enabled) {
+            cashInp.setAttribute("max", String(max));
+            dovizInp.setAttribute("max", String(max));
+
+            // Dərhal mövcud dəyəri clamp et
+            clampToMax(cashInp, max);
+            clampToMax(dovizInp, max);
+
+            // Yazdıqca clamp et
+            cashInp.oninput = () => clampToMax(cashInp, max);
+            dovizInp.oninput = () => clampToMax(dovizInp, max);
+
+            // İstəyə görə placeholder da göstər
+            cashInp.placeholder = `Maks: ${max}`;
+            dovizInp.placeholder = `Maks: ${max}`;
+          } else {
+            // Digər qruplar üçün limit yox
+            cashInp.placeholder = "";
+            dovizInp.placeholder = "";
+          }
+        }
+
+        // Grup seçimi dəyişəndə limitləri qur
+        document.addEventListener("change", (e) => {
+          if (e.target && e.target.id === "odenis_qrup") {
+            const isEndirim = e.target.value === "ENDIRIM";
+            applyEndirimLimits(isEndirim);
+          }
+        });
+
+        // Səhifə açılarkən cari seçimə görə tətbiq et
+        document.addEventListener("DOMContentLoaded", () => {
+          const select = document.getElementById("odenis_qrup");
+          const isEndirim = select && select.value === "ENDIRIM";
+          applyEndirimLimits(isEndirim);
+        });
+
+        // Modal aç/bağla
+        document.getElementById("showKassaModal").onclick = async function () {
+          document.getElementById("kassaModal").style.display = "flex";
+          await renderAllKassaTables();
+        };
+        document.getElementById("closeKassaModal").onclick = function () {
+          document.getElementById("kassaModal").style.display = "none";
+        };
+
+        function formatDate(dateString) {
+          if (!dateString) return "";
+          const date = new Date(dateString);
+          if (isNaN(date.getTime())) return dateString;
+          // İstəsən başqa format da verə bilərsən (saat lazımdırsa əlavə elə)
+          return date.toLocaleString("az-AZ", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+        }
+
+        // 3 portdan dataları çəkib göstərən funksiya
+        async function renderAllKassaTables() {
+          const regions = [
+            { port: "2525", name: "Türkiyə" },
+            { port: "2535", name: "Yiwu" },
+            { port: "2545", name: "Guangzhou" },
+          ];
+          const kassaTablesDiv = document.getElementById("kassaTables");
+          kassaTablesDiv.innerHTML = "<div>Yüklənir...</div>";
+
+          // Bütün regionlar üçün promise-lə API fetch
+          const accessTitle = localStorage.getItem("accessTitle") || "";
+
+          const data = await Promise.all(
+            regions.map(async (region) => {
+              try {
+                const url = `http://72.60.37.53:${
+                  region.port
+                }/kassa-transactions?accessTitle=${encodeURIComponent(
+                  accessTitle
+                )}`;
+                const res = await fetch(url);
+                const json = await res.json();
+                return { ...region, data: json };
+              } catch (err) {
+                return { ...region, data: [], error: true };
+              }
+            })
+          );
+
+          // HTML cədvəlləri qur
+          kassaTablesDiv.innerHTML = data
+            .map(
+              (region) => `
+    <div style="margin-bottom:20px;">
+      <div class="kassa-table-title">${region.name}</div>
+      ${
+        region.error
+          ? '<div style="color:red;">Data yüklənmədi!</div>'
+          : toTable(region.data)
+      }
+    </div>
+  `
+            )
+            .join("");
+        }
+
+        function toTable(arr, regionClass = "") {
+          if (!Array.isArray(arr) || arr.length === 0)
+            return "<div style='color:gray;'>Data yoxdur.</div>";
+          const columns = Object.keys(arr[0]);
+          const header =
+            "<tr>" + columns.map((col) => `<th>${col}</th>`).join("") + "</tr>";
+          const rows = arr
+            .map(
+              (row) =>
+                "<tr>" +
+                columns
+                  .map((col) => {
+                    let value = row[col];
+                    // Tarixi gözəl formatla
+                    if (col.toLowerCase().includes("tarix"))
+                      value = formatDate(value);
+                    return `<td>${value ?? ""}</td>`;
+                  })
+                  .join("") +
+                "</tr>"
+            )
+            .join("");
+          return `<table class="table-${regionClass}">${header}${rows}</table>`;
+        }
+        // Excel-ə export üçün funksiya (sadə .xls, universal browser üçün)
+        document.getElementById("exportAllToExcel").onclick = function () {
+          const kassaTablesDiv = document.getElementById("kassaTables");
+          // Əlavə style ilə HTML-i export üçün hazırla
+          let style = `
+    <style>
+      body, table, th, td {
+        font-family: 'Segoe UI', Arial, sans-serif !important;
+        font-size: 13px;
+      }
+      th {
+        background: #f3f7ff;
+        color: #1847a8;
+      }
+    </style>
+  `;
+          let html = style + kassaTablesDiv.innerHTML;
+
+          // Fayl adı: accessTitle + bu günün tarixi
+          const accessTitle =
+            localStorage.getItem("accessTitle") || "Kassa_Məlumatları";
+          const now = new Date();
+          const yyyy = now.getFullYear();
+          const mm = String(now.getMonth() + 1).padStart(2, "0");
+          const dd = String(now.getDate()).padStart(2, "0");
+          const today = `${yyyy}-${mm}-${dd}`;
+
+          const fileName = `${accessTitle}_${today}.xls`;
+
+          let blob = new Blob(["\ufeff", html], {
+            type: "application/vnd.ms-excel",
+          });
+
+          let a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => document.body.removeChild(a), 500);
+        };
+      </script>
+    </div>
+    <h3 style="margin-top: 2rem">📋Son Əməliyyatlar Siyahısı</h3>
+    <div class="kassa-filter-panel">
+      <label for="kassaStartDate">Başlanğıc tarix:</label>
+      <input id="kassaStartDate" type="date" style="width: 130px" />
+      <label for="kassaEndDate">Bitmə tarix:</label>
+      <input id="kassaEndDate" type="date" style="width: 130px" />
+      <input
+        id="kassaMusteriKodu"
+        type="text"
+        placeholder="Müştəri kodu"
+        style="width: 120px"
+      />
+      <button id="filterBtn" class="btn">Filtrlə</button>
+    </div>
+
+    <div class="table_section">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Müştəri</th>
+            <th>Nağd</th>
+            <th>Kart</th>
+            <th>Bank</th>
+            <th>Depozit</th>
+            <th>Məbləğ</th>
+            <th>Döviz</th>
+            <th>Tarix</th>
+            <th>Sənədlər</th>
+          </tr>
+        </thead>
+        <tbody id="transactionsList"></tbody>
+      </table>
+    </div>
+
+    <!-- Modal for contact info -->
+    <div id="contactModal" class="modal" style="display: none">
+      <div class="modal-overlay"></div>
+      <div class="modal-container">
+        <div class="modal-header">
+          <div class="modal-title h5">📞 Müştəri Əlaqə Məlumatları</div>
+          <button
+            class="btn btn-clear float-right"
+            id="closeModal"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <div class="content" id="contactContent">
+            <p><strong>Ad:</strong> <span id="contactName"></span></p>
+            <p><strong>Telefon:</strong> <span id="contactPhone"></span></p>
+            <p><strong>Telefon 1:</strong> <span id="contactPhone1"></span></p>
+            <p><strong>Telefon 2:</strong> <span id="contactPhone2"></span></p>
+            <p><strong>Ev telefonu:</strong> <span id="contactHome"></span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://kit.fontawesome.com/9aaaecc4d1.js"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      window.addEventListener("DOMContentLoaded", async () => {
+        try {
+          const res = await fetch("http://72.60.37.53:2525/evrak-no");
+          const data = await res.json();
+          document.getElementById("evrakNo").value = data.evrak_no;
+        } catch (err) {
+          console.error("❌ Evrak nömrəsi alınmadı:", err);
+        }
+      });
+    </script>
+    <!-- KASSA JS MODULAR SYSTEM -->
+    <script type="module" src="../assets/kassa/js/kassa.js"></script>
+    <script>
+      function enableProductFilters() {
+        const fisInput = document.getElementById("fisFilterInput");
+        const containerInput = document.getElementById("containerFilterInput");
+        const productList = document.getElementById("productList");
+
+        if (!fisInput || !containerInput || !productList) {
+          console.warn("Filter inputları tapılmadı!");
+          return;
+        }
+
+        function filterProducts() {
+          const fisVal = fisInput.value.trim().toLowerCase();
+          const contVal = containerInput.value.trim().toLowerCase();
+
+          productList.querySelectorAll("tr").forEach((tr) => {
+            const fis = (tr.dataset.fis || "").toLowerCase();
+            const cont = (tr.dataset.konteyner || "").toLowerCase();
+
+            const matchFis = !fisVal || fis.includes(fisVal);
+            const matchCont = !contVal || cont.includes(contVal);
+
+            // hər ikisi də uyğun olmalıdır
+            if (matchFis && matchCont) {
+              tr.style.display = "";
+            } else {
+              tr.style.display = "none";
+            }
+          });
+        }
+
+        fisInput.oninput = filterProducts;
+        containerInput.oninput = filterProducts;
+      }
+
+      setTimeout(enableProductFilters, 300);
+
+      setupProductPaymentToastr();
+      // Product listdə dinamik olaraq bütün inputlara qulaq asır
+      document
+        .getElementById("productList")
+        .addEventListener("input", function (e) {
+          // Yalnız .productPaymentInput olan inputlarda işləsin!
+          if (e.target.classList.contains("productPaymentInput")) {
+            let totalPayment = 0;
+            document.querySelectorAll(".productPaymentInput").forEach((i) => {
+              totalPayment += parseFloat(i.value) || 0;
+            });
+
+            const dovizInput = document.getElementById("dovizMebleg");
+            const dovizTotal = parseFloat(dovizInput?.value) || 0;
+            const qalig = dovizTotal - totalPayment;
+
+            toastr.clear();
+            toastr.info(`Qalan döviz məbləği: <b>${qalig.toFixed(2)}</b>`, "", {
+              timeOut: 2300,
+              closeButton: true,
+              progressBar: true,
+              escapeHtml: false,
+            });
+          }
+        });
+    </script>
+    <!-- <script src="../assets/js/kassa_old.js"></script> -->
+  </body>
+</html>

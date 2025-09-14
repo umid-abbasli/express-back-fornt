@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page 1</title>
+    <script
+      src="https://code.jquery.com/jquery-3.7.1.min.js"
+      integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+      crossorigin="anonymous"
+    ></script>
+    <link rel="stylesheet" href="../assets/css/reset.css" />
+    <link
+      rel="stylesheet"
+      href="../node_modules/spectre.css/dist/spectre.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/excel-style.css" />
+    <!-- Handsontable CSS və JS -->
+    <!-- Toastr CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"
+    />
+
+    <!-- Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <script
+      src="https://kit.fontawesome.com/9aaaecc4d1.js"
+      crossorigin="anonymous"
+    ></script>
+    
+    <style>
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .spinner-border {
+        width: 4rem;
+        height: 4rem;
+        border: 0.4em solid #ccc;
+        border-top-color: #007bff;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+    </style>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css"
+    />
+        <link
+      href="https://unpkg.com/tabulator-tables@5.5.0/dist/css/tabulator.min.css"
+      rel="stylesheet"
+    />
+    <!-- Toastr CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"
+    />
+    <!-- Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <script src="https://unpkg.com/tabulator-tables@5.5.0/dist/js/tabulator.min.js"></script>
+    <style>
+      body {
+        font-family: Arial;
+        padding: 20px;
+        background: #f8f8f8;
+      }
+      h2 {
+        margin-bottom: 10px;
+      }
+      .tabulator {
+        font-size: 13px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+      #message {
+        color: red;
+        font-weight: bold;
+        margin-top: 10px;
+      }
+      .popup-filter {
+        position: absolute;
+        background: white;
+        border: 1px solid #ccc;
+        padding: 0;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        z-index: 9999;
+        max-height: 300px;
+        overflow-y: auto;
+        width: 250px;
+        display: flex;
+        flex-direction: column;
+      }
+      .popup-filter input[type="checkbox"] {
+        margin-right: 6px;
+      }
+      .popup-filter .popup-header {
+        position: sticky;
+        top: 0;
+        background: white;
+        padding: 10px;
+        border-bottom: 1px solid #ccc;
+        z-index: 1;
+      }
+      .popup-filter .popup-body {
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .popup-filter input[type="text"] {
+        width: 100%;
+        padding: 5px;
+        box-sizing: border-box;
+      }
+      .popup-filter button {
+        margin-top: 8px;
+        width: 100%;
+        padding: 5px;
+      }
+      .tabulator-row {
+        font-size: 13px;
+        background-color: #fff;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .tabulator-row:hover {
+        background-color: #f1f5f9 !important;
+      }
+      .tabulator .tabulator-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: white;
+      }
+
+      body {
+        font-family: "Inter", "Segoe UI", Arial, sans-serif;
+        background: #f4f6fb;
+      }
+
+      h2 {
+        margin-bottom: 16px;
+        font-weight: 800;
+        font-size: 28px;
+        color: #293356;
+        letter-spacing: -1px;
+      }
+
+      button,
+      input[type="button"] {
+        background: #6366f1;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 15px;
+        padding: 8px 18px;
+        margin-right: 10px;
+        margin-bottom: 10px;
+        transition: background 0.2s;
+        box-shadow: 0 2px 8px rgba(100, 108, 255, 0.08);
+        cursor: pointer;
+      }
+      button:hover {
+        background: #4f46e5;
+      }
+
+      input[type="text"],
+      input[type="search"] {
+        border-radius: 7px;
+        border: 1px solid #e5e7eb;
+        padding: 7px 13px;
+        font-size: 15px;
+        background: #f9fafb;
+        outline: none;
+        margin-bottom: 10px;
+        margin-right: 8px;
+        transition: border 0.2s;
+      }
+      input[type="text"]:focus,
+      input[type="search"]:focus {
+        border-color: #6366f1;
+      }
+
+      .tabulator {
+        border-radius: 16px !important;
+        box-shadow: 0 6px 32px rgba(44, 62, 80, 0.09) !important;
+        border: 1px solid #ececec;
+        overflow: hidden;
+      }
+      .tabulator .tabulator-header {
+        background: #f5f7fb !important;
+        font-weight: 700;
+        font-size: 15px;
+        color: #334155;
+        border-bottom: 1px solid #e4e9f2;
+      }
+      .tabulator-col {
+        background: #f5f7fb !important;
+        padding: 12px 4px !important;
+        border-right: 1px solid #e4e9f225 !important;
+      }
+      .tabulator-row {
+        background: #fff !important;
+        border-bottom: 1px solid #e5e7eb !important;
+        font-size: 14px;
+        margin: 10px 0;
+        transition: background 0.2s;
+      }
+      .tabulator-row:nth-child(even) {
+        background: #f8fafc !important;
+      }
+      .tabulator-row:hover {
+        background: #c3d7ef !important;
+      }
+      .tabulator-cell {
+        padding: 12px 8px !important;
+      }
+      .tabulator-selected {
+        background: #e0e7ff !important;
+      }
+      .tabulator-placeholder {
+        color: #6b7280 !important;
+        font-size: 17px !important;
+      }
+
+      .popup-filter {
+        border-radius: 10px !important;
+        box-shadow: 0 8px 28px rgba(30, 41, 59, 0.13) !important;
+        border: 1px solid #ececec !important;
+      }
+      .popup-filter .popup-header {
+        background: #f3f4f6 !important;
+        border-radius: 10px 10px 0 0 !important;
+        font-weight: 600;
+      }
+      .popup-filter input[type="text"] {
+        margin-bottom: 8px;
+        border-radius: 6px;
+        border: 1px solid #e5e7eb;
+        padding: 6px 12px;
+      }
+
+      ::-webkit-scrollbar {
+        width: 9px;
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #d4d4d8;
+        border-radius: 10px;
+      }
+    </style>
+    <style>
+      #product-table {
+        max-height: 600px;
+        overflow-y: auto;
+      }
+      #globalSearch {
+        width: 100%;
+        max-width: 300px;
+        padding: 10px 14px;
+        font-size: 15px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        outline: none;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        transition: border 0.2s, box-shadow 0.2s;
+      }
+
+      #globalSearch:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+      }
+
+      .filter-container {
+        background: #fff;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 18px rgba(44, 62, 80, 0.08);
+        max-width: 100%;
+      }
+      .filter-container h2 {
+        margin-bottom: 16px;
+        font-weight: 800;
+        font-size: 24px;
+        color: #293356;
+        letter-spacing: -1px;
+      }
+      .filter-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+      .filter-grid input {
+        padding: 10px 14px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 15px;
+        background: #f9fafb;
+        outline: none;
+        flex: 1 1 220px;
+        min-width: 180px;
+        max-width: 270px;
+      }
+      .filter-grid input[type="date"] {
+        max-width: 170px;
+      }
+      .filter-btns {
+        display: flex;
+        gap: 14px;
+        margin-top: 6px;
+      }
+      .filter-btns button {
+        background: #6366f1;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 15px;
+        padding: 9px 28px;
+        transition: background 0.2s;
+        box-shadow: 0 2px 8px rgba(100, 108, 255, 0.08);
+        cursor: pointer;
+      }
+      .filter-btns button:first-child {
+        background: #edeef3;
+        color: #6366f1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div
+      id="excel-upload-modal"
+      style="
+        display: none;
+        position: fixed;
+        top: 10%;
+        left: 10%;
+        width: 80%;
+        height: 80%;
+        background: white;
+        border: 1px solid #ccc;
+        z-index: 9999;
+        overflow: auto;
+        padding: 20px;
+      "
+    >
+      <h3>📋 Yüklənən Excel Məlumatları</h3>
+      <div id="modal-excel-table" style="width: 100%; height: 400px"></div>
+      <button id="save-uploaded-excel-btn" style="margin-top: 20px">
+        💾 Yadda saxla
+      </button>
+      <button
+        onclick="document.getElementById('excel-upload-modal').style.display='none'"
+        style="margin-top: 20px"
+      >
+        ❌ Bağla
+      </button>
+      <div
+        id="modal-summary"
+        style="margin-top: 10px; font-weight: bold; display: flex; gap: 2rem"
+      >
+        <div>📦 Qutu sayı: <span id="sum-ctn" class="sum-ctn">0</span></div>
+        <div>⚖️ Çəki: <span id="sum-weight" class="sum-weight">0</span> kg</div>
+        <div>📏 Kub: <span id="sum-cube" class="sum-kub">0</span> m³</div>
+        <div>💰 Məbləğ: <span id="sum-total" class="sum-amount">0</span> $</div>
+      </div>
+    </div>
+    <div class="container">
+      <nav class="sidebar" id="sidebarComponent"></nav>
+      <script>
+        // Sidebar yüklə
+        fetch("./sidebar.html")
+          .then((res) => res.text())
+          .then((html) => {
+            document.getElementById("sidebarComponent").innerHTML = html;
+          })
+          .catch((err) => console.error("❌ Sidebar yüklənmədi:", err));
+      </script>
+
+      <main class="content">
+        <!-- GLOBAL LOADING SPINNER -->
+        <div
+          id="global-spinner"
+          style="
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(255, 255, 255, 0.7);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          "
+        >
+          <div
+            class="spinner-border text-primary"
+            role="status"
+            style="width: 4rem; height: 4rem"
+          >
+            <span class="sr-only">Yüklənir...</span>
+          </div>
+        </div>
+
+        <div
+          class="head_content"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <div class="text_content">
+            <h1>Expess anbarı məhsullar</h1>
+            <p>Anbar idarə etmə sisteminə xoş gəlmisiz 👋</p>
+          </div>
+          <div class="button_group">
+            <button class="port_button" data-port="2540">Guanzhou</button>
+            <button class="port_button" data-port="2530">Yiwu</button>
+            <button class="port_button" data-port="2550">Dubai</button>
+            <button class="port_button" data-port="2520">Türkiyə</button>
+          </div>
+        </div>
+
+        <style>
+          .button_group {
+            display: flex;
+            gap: 10px;
+          }
+
+          .port_button {
+            padding: 8px 16px;
+            font-size: 16px;
+            background-color: white;
+            color: black;
+            border: 2px solid #4caf50;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+          }
+
+          .port_button.active {
+            background-color: #4caf50;
+            color: white;
+          }
+        </style>
+
+        <script>
+          // Yalnız appPort localStorage-da yoxdursa, default 2540 olaraq təyin et
+          if (!localStorage.getItem("appPort")) {
+            localStorage.setItem("appPort", "2540");
+          }
+        </script>
+
+        <style>
+          .stat-card {
+            background-color: #f7f7f7;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            flex: 1;
+            min-width: 150px;
+          }
+          .stat-card h3 {
+            margin-bottom: 5px;
+            font-size: 16px;
+            color: #444;
+          }
+          .stat-card p {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2b7a2b;
+          }
+        </style>
+        <div
+          class="stats"
+          style="display: flex; gap: 10px; align-items: center"
+        >
+          <div class="stat-card">
+            <span>💰 Ümumi Qiymət</span>
+            <h3 id="totalPrice">0 ₼</h3>
+            <!-- ✅ BURADA id ƏLAVƏ OLUNUR -->
+          </div>
+
+          <div class="stat-card">
+            <span>✅ Ödənən</span>
+            <h3 id="totalPaid">0 ₼</h3>
+            <!-- ✅ -->
+          </div>
+
+          <div class="stat-card">
+            <span>📉 Borc</span>
+            <h3 id="totalDebt">0 ₼</h3>
+            <!-- ✅ -->
+          </div>
+        </div>
+        <div
+          style="
+            background: #ffffff;
+            padding: 24px;
+            margin: 32px 0;
+            border-radius: 16px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+            border: 1px solid #f1f1f1;
+          "
+        >
+          <h2
+            style="
+              font-size: 22px;
+              font-weight: 600;
+              margin-bottom: 20px;
+              color: #1f2937;
+            "
+          >
+            Məhsul Axtarış Filtri
+          </h2>
+
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 16px;
+              margin-bottom: 20px;
+            "
+          >
+            <input
+              id="filter_kod"
+              placeholder="Müştəri kodu"
+              style="
+                flex: 1;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+            <input
+              id="filter_alici"
+              placeholder="Alıcı"
+              style="
+                flex: 1;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+            <input
+              id="filter_gonderen"
+              placeholder="Göndərən"
+              style="
+                flex: 1;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+            <input
+              id="filter_employee"
+              placeholder="Əməliyyatı edən"
+              style="
+                flex: 1;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+            <input
+              id="filter_elaqe"
+              placeholder="Əlaqə nömrəsi"
+              style="
+                flex: 1;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+            <input
+              id="filter_mehsul_aciqlamasi"
+              placeholder="Məhsul açıqlaması"
+              style="
+                flex: 1;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+            <input
+              id="filter_konteyner"
+              placeholder="Konteyner nömrəsi"
+              style="
+                flex: 1;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+            <input
+              id="filter_container_name"
+              placeholder="Konteyner Adı"
+              style="
+                flex: 1;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+
+            <input
+              id="filter_start"
+              type="date"
+              style="
+                flex: 1;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+            <input
+              id="filter_end"
+              type="date"
+              style="
+                flex: 1;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+            <input
+              id="filter_min_total_qiymet"
+              type="number"
+              placeholder="Min Ümumi Qiymət"
+              style="
+                flex: 1;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+            <input
+              id="filter_max_total_qiymet"
+              type="number"
+              placeholder="Max Ümumi Qiymət"
+              style="
+                flex: 1;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+            <input
+              id="filter_min_odenen"
+              type="number"
+              placeholder="Min Ödənən"
+              style="
+                flex: 1;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+            <input
+              id="filter_max_odenen"
+              type="number"
+              placeholder="Max Ödənən"
+              style="
+                flex: 1;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+            <input
+              id="filter_limit"
+              type="number"
+              placeholder="Məhsul Limiti (məs. 100)"
+              style="
+                flex: 1;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 14px;
+                /* optional */
+              "
+            />
+          </div>
+
+          <div style="display: flex; gap: 12px">
+            <button
+              onclick="resetFilters()"
+              style="
+                background-color: #f3f4f6;
+                color: #111827;
+                padding: 10px 24px;
+                font-weight: 500;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: 0.3s ease;
+              "
+            >
+              Sıfırla
+            </button>
+            <button
+              onclick="fetchAndRenderFilteredProducts()"
+              style="
+                background-color: #4f46e5;
+                color: white;
+                padding: 10px 24px;
+                font-weight: 500;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: 0.3s ease;
+              "
+            >
+              Axtar
+            </button>
+          </div>
+        </div>
+
+        <h4 style="margin: 30px 0 0">Məhsul əlavə et</h4>
+        <div class="head_buttons_all">
+          <div class="buttons_left">
+            <button class="btn export_to_csv">
+              <i class="fas fa-file-csv"></i> CSV
+            </button>
+
+            <button class="btn btn-blue export_to_excel">
+              <i class="fas fa-file-excel"></i> XLS-ə çevir
+            </button>
+
+            <div class="upload-container">
+              <div id="drop-zone" class="drop-zone">
+                <p>📂 Faylı bura ata bilərsən</p>
+                <span id="dropped-file-name" class="file-name"></span>
+                <span id="remove-file" class="remove-file" style="display: none"
+                  >✖</span
+                >
+              </div>
+              <label for="uploadDate">Tarix seç:</label>
+              <input type="date" id="uploadDate" name="uploadDate" required />
+
+              <label for="excelFile" class="upload-label" style="display: none">
+                <i class="fas fa-file-upload"></i> Fayl seç
+              </label>
+              <input
+                type="file"
+                id="excelFile"
+                accept=".xlsx, .xls"
+                style="display: none"
+              />
+
+              <button id="uploadExcel" class="upload-button">
+                <i class="fas fa-cloud-upload-alt"></i> Yüklə
+              </button>
+            </div>
+          </div>
+          <div class="buttons_right">
+            <button class="btn btn-yellow create_new_row">
+              <i class="fas fa-plus"></i> Yeni sətr
+            </button>
+            <button
+              id="showAllBtn"
+              class="btn btn-primary"
+              style="
+                margin: 10px 0;
+                background-color: #c5c5c5;
+                border: none;
+                padding: 10px 20px;
+                font-size: 16px;
+                border-radius: 8px;
+                color: white;
+                cursor: pointer;
+              "
+            >
+              Hamısını göstər
+            </button>
+
+            <button class="btn btn-green save_btn" id="save_btn">
+              <i class="fas fa-save"></i> Yadda saxla
+            </button>
+          </div>
+        </div>
+        <div
+          class="pagination-controls"
+          style="margin-top: 20px; text-align: center"
+        >
+          <button
+            id="prev-page"
+            class="pagination-btn"
+            style="padding: 6px 12px; margin-right: 10px"
+          >
+            <i class="fa-solid fa-angle-left"></i>
+          </button>
+          <span id="page-info">Səhifə 1</span>
+          <button
+            id="next-page"
+            class="pagination-btn"
+            style="padding: 6px 12px; margin-left: 10px"
+          >
+            <i class="fa-solid fa-angle-right"></i>
+          </button>
+        </div>
+
+        <div id="filtered_data" style="margin-top: 24px"></div>
+
+        <div class="excel_style_table" id="excel_table">
+          <div id="excel-like-table"></div>
+        </div>
+
+        <div class="modal modal-lg" id="add_product">
+          <a href="#close" class="modal-overlay" aria-label="Close"></a>
+          <div class="modal_container modal-container">
+            <div class="modal-header">
+              <a
+                href="#close"
+                class="btn btn-clear float-right"
+                aria-label="Close"
+              ></a>
+              <div class="modal-title h5">Məhsul əlavə et</div>
+            </div>
+            <div class="modal-body">
+              <div class="content">
+                <form action="" id="add_product_form" class="add_product_form">
+                  <label for="product_status">
+                    <select name="warehouse" required id="product_warehouse">
+                      <option value="">Anbar seçin</option>
+                      <option value="Expess">Expess</option>
+                      <option value="guancou">Guancou</option>
+                    </select>
+                  </label>
+                  <div class="product_code_div">
+                    <input
+                      type="text"
+                      name="productCode"
+                      required
+                      id="product_code"
+                    />
+                    <span id="product_code_span" class="product_code_span"
+                      >Məhsul kodu</span
+                    >
+                    <p
+                      id="create_product_code"
+                      class="product_creating_button create_product_code"
+                    >
+                      Kod yarat
+                    </p>
+                  </div>
+                  <div class="product_code_div">
+                    <input
+                      type="text"
+                      name="barcodeValue"
+                      required
+                      id="product_barcode"
+                      placeholder="Məhsul barkodu"
+                    />
+                    <button
+                      type="button"
+                      class="product_creating_button create_product_barcode"
+                    >
+                      Barkod yarat
+                    </button>
+                    <svg id="barcode"></svg>
+                  </div>
+                  <label for="product_name">
+                    <input
+                      type="text"
+                      name="productName"
+                      required
+                      id="product_name"
+                    />
+                    <span>Məhsul adı</span>
+                  </label>
+                  <label for="product_owner_name">
+                    <input
+                      type="text"
+                      name="productOwnerName"
+                      required
+                      id="product_owner_name"
+                    />
+                    <span>Məhsul sahibinin istifadəçi adı</span>
+                  </label>
+                  <!-- <label for="product_owner_code">
+                    <input
+                      type="text"
+                      name="productOwnerCode"
+                      required
+                      id="product_owner_code"
+                    />
+                    <span>product_owner_code</span>
+                  </label> -->
+                  <label for="product_owner_code">
+                    <select
+                      name="productOwnerCode"
+                      required
+                      id="product_owner_code"
+                    >
+                      <option value="">Məhsul sahibinin kodu</option>
+                      <option value="Anbarda">Anbarda</option>
+                      <option value="Yolda">Yolda</option>
+                    </select>
+                  </label>
+                  <label class="input_w_select" for="product_owner_phone">
+                    <input
+                      type="tel"
+                      name="productOwnerPhone"
+                      required
+                      id="product_owner_phone"
+                    />
+                    <span>Məhsul sahibinin nömrəsi</span>
+                    <ul class="absolute_select">
+                      <li>0516933235</li>
+                    </ul>
+                  </label>
+                  <label for="product_cube">
+                    <input
+                      type="number"
+                      name="productCube"
+                      required
+                      id="product_cube"
+                    />
+                    <span>Məhsul kubu</span>
+                  </label>
+                  <label for="product_weight">
+                    <input
+                      type="number"
+                      name="productWeight"
+                      required
+                      id="product_weight"
+                    />
+                    <span>Məhsul çəkisi</span>
+                  </label>
+                  <label for="product_over_cube">
+                    <input
+                      type="number"
+                      name="productOverCube"
+                      required
+                      id="product_over_cube"
+                    />
+                    <span>Məhsul əlavə kubu</span>
+                  </label>
+                  <label for="product_over_weight">
+                    <input
+                      type="number"
+                      name="productOverWeight"
+                      required
+                      id="product_over_weight"
+                    />
+                    <span>Məhsul əlavə çəkisi</span>
+                  </label>
+                  <label for="product_count">
+                    <input
+                      type="number"
+                      name="productCount"
+                      required
+                      id="product_count"
+                    />
+                    <span>Məhsul ədəd sayı</span>
+                  </label>
+                  <label for="product_status">
+                    <select name="productStatus" required id="product_status">
+                      <option value="">Məhsul statusu</option>
+                      <option value="Anbarda">Anbarda</option>
+                      <option value="Yolda">Yolda</option>
+                    </select>
+                  </label>
+                  <label for="product_description">
+                    <textarea
+                      name="product_description"
+                      required
+                      id="product_description"
+                    ></textarea>
+                    <span>Məhsul açığlaması</span>
+                  </label>
+                  <button type="submit">Göndər</button>
+                </form>
+              </div>
+            </div>
+            <div class="modal-footer"></div>
+          </div>
+        </div>
+        <div id="errorModal" class="modal">
+          <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <p id="modal-message"></p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="../assets/js/access.js"></script>
+    <script type="module">
+      import { applyAccessControl } from "../assets/js/accessControl.js";
+
+      await applyAccessControl(); // 🧠 DİQQƏT: await ilə yüklənməni gözlədirik
+    </script>
+
+    <!-- External Libraries -->
+    <script
+      src="https://kit.fontawesome.com/9aaaecc4d1.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="../assets/links/filesSaver.js"></script>
+    <script src="../assets/links/handsontable.full.min.js"></script>
+    <!-- <script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script> -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <!-- YOUR CUSTOM SCRIPTS (ən son!) -->
+    <!-- <script src="../assets/products/pro_1.js"></script>
+    <script src="../assets/products/pro_2.js"></script>
+    <script src="../assets/products/pro_3.js"></script> -->
+    <script src="../assets/js/product.js"></script>
+  </body>
+</html>

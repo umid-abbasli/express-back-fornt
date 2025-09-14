@@ -1,0 +1,2653 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mehsullar</title>
+
+    <link
+      href="https://unpkg.com/tabulator-tables@5.5.0/dist/css/tabulator.min.css"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+    <!-- Toastr CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"
+    />
+    <!-- Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <script src="https://unpkg.com/tabulator-tables@5.5.0/dist/js/tabulator.min.js"></script>
+    <style>
+      body {
+        font-family: Arial;
+        padding: 20px;
+        background: #f8f8f8;
+      }
+      h2 {
+        margin-bottom: 10px;
+      }
+      .tabulator {
+        font-size: 13px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+      #message {
+        color: red;
+        font-weight: bold;
+        margin-top: 10px;
+      }
+      .popup-filter {
+        position: absolute;
+        background: white;
+        border: 1px solid #ccc;
+        padding: 0;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        z-index: 9999;
+        max-height: 300px;
+        overflow-y: auto;
+        width: 250px;
+        display: flex;
+        flex-direction: column;
+      }
+      .popup-filter input[type="checkbox"] {
+        margin-right: 6px;
+      }
+      .popup-filter .popup-header {
+        position: sticky;
+        top: 0;
+        background: white;
+        padding: 10px;
+        border-bottom: 1px solid #ccc;
+        z-index: 1;
+      }
+      .popup-filter .popup-body {
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .popup-filter input[type="text"] {
+        width: 100%;
+        padding: 5px;
+        box-sizing: border-box;
+      }
+      .popup-filter button {
+        margin-top: 8px;
+        width: 100%;
+        padding: 5px;
+      }
+      .tabulator-row {
+        font-size: 13px;
+        background-color: #fff;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .tabulator-row:hover {
+        background-color: #f1f5f9 !important;
+      }
+      .tabulator .tabulator-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: white;
+      }
+
+      body {
+        font-family: "Inter", "Segoe UI", Arial, sans-serif;
+        background: #f4f6fb;
+      }
+
+      h2 {
+        margin-bottom: 16px;
+        font-weight: 800;
+        font-size: 28px;
+        color: #293356;
+        letter-spacing: -1px;
+      }
+
+      button,
+      input[type="button"] {
+        background: #6366f1;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 15px;
+        padding: 8px 18px;
+        margin-right: 10px;
+        margin-bottom: 10px;
+        transition: background 0.2s;
+        box-shadow: 0 2px 8px rgba(100, 108, 255, 0.08);
+        cursor: pointer;
+      }
+      button:hover {
+        background: #4f46e5;
+      }
+
+      input[type="text"],
+      input[type="search"] {
+        border-radius: 7px;
+        border: 1px solid #e5e7eb;
+        padding: 7px 13px;
+        font-size: 15px;
+        background: #f9fafb;
+        outline: none;
+        margin-bottom: 10px;
+        margin-right: 8px;
+        transition: border 0.2s;
+      }
+      input[type="text"]:focus,
+      input[type="search"]:focus {
+        border-color: #6366f1;
+      }
+
+      .tabulator {
+        border-radius: 16px !important;
+        box-shadow: 0 6px 32px rgba(44, 62, 80, 0.09) !important;
+        border: 1px solid #ececec;
+        overflow: hidden;
+      }
+      .tabulator .tabulator-header {
+        background: #f5f7fb !important;
+        font-weight: 700;
+        font-size: 15px;
+        color: #334155;
+        border-bottom: 1px solid #e4e9f2;
+      }
+      .tabulator-col {
+        background: #f5f7fb !important;
+        padding: 12px 4px !important;
+        border-right: 1px solid #e4e9f225 !important;
+      }
+      .tabulator-row {
+        background: #fff !important;
+        border-bottom: 1px solid #e5e7eb !important;
+        font-size: 14px;
+        margin: 10px 0;
+        transition: background 0.2s;
+      }
+      .tabulator-row:nth-child(even) {
+        background: #f8fafc !important;
+      }
+      .tabulator-row:hover {
+        background: #c3d7ef !important;
+      }
+      .tabulator-cell {
+        padding: 12px 8px !important;
+      }
+      .tabulator-selected {
+        background: #e0e7ff !important;
+      }
+      .tabulator-placeholder {
+        color: #6b7280 !important;
+        font-size: 17px !important;
+      }
+
+      .popup-filter {
+        border-radius: 10px !important;
+        box-shadow: 0 8px 28px rgba(30, 41, 59, 0.13) !important;
+        border: 1px solid #ececec !important;
+      }
+      .popup-filter .popup-header {
+        background: #f3f4f6 !important;
+        border-radius: 10px 10px 0 0 !important;
+        font-weight: 600;
+      }
+      .popup-filter input[type="text"] {
+        margin-bottom: 8px;
+        border-radius: 6px;
+        border: 1px solid #e5e7eb;
+        padding: 6px 12px;
+      }
+
+      ::-webkit-scrollbar {
+        width: 9px;
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #d4d4d8;
+        border-radius: 10px;
+      }
+    </style>
+    <style>
+      #product-table {
+        max-height: 600px;
+        overflow-y: auto;
+      }
+      #globalSearch {
+        width: 100%;
+        max-width: 300px;
+        padding: 10px 14px;
+        font-size: 15px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        outline: none;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        transition: border 0.2s, box-shadow 0.2s;
+      }
+
+      #globalSearch:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+      }
+
+      .filter-container {
+        background: #fff;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 18px rgba(44, 62, 80, 0.08);
+        max-width: 100%;
+      }
+      .filter-container h2 {
+        margin-bottom: 16px;
+        font-weight: 500;
+        font-size: 24px;
+        color: #293356;
+        letter-spacing: 0.2px;
+      }
+      .filter-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+      .filter-grid input {
+        padding: 10px 14px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 15px;
+        background: #f9fafb;
+        outline: none;
+        flex: 1 1 220px;
+        min-width: 180px;
+        max-width: 270px;
+      }
+      .filter-grid input[type="date"] {
+        max-width: 170px;
+      }
+      .filter-btns {
+        display: flex;
+        gap: 14px;
+        margin-top: 6px;
+      }
+      .filter-btns button {
+        background: #6366f1;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 15px;
+        padding: 9px 28px;
+        transition: background 0.2s;
+        box-shadow: 0 2px 8px rgba(100, 108, 255, 0.08);
+        cursor: pointer;
+      }
+      .filter-btns button:first-child {
+        background: #edeef3;
+        color: #6366f1;
+      }
+      .stats-wrapper {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+        padding: 20px;
+      }
+
+      .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .stat-label {
+        font-size: 14px;
+        color: #555;
+        margin-bottom: 8px;
+      }
+
+      .stat-value {
+        font-size: 22px;
+        font-weight: bold;
+        color: #111;
+      }
+
+      /* Skeleton effect */
+      .skeleton {
+        background: linear-gradient(
+          90deg,
+          #e0e0e0 25%,
+          #f3f3f3 50%,
+          #e0e0e0 75%
+        );
+        background-size: 200% 100%;
+        animation: skeleton-animation 1.4s ease-in-out infinite;
+        color: transparent !important;
+        border-radius: 8px;
+        height: 24px;
+      }
+
+      @keyframes skeleton-animation {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+
+      .green {
+        color: #16a34a !important;
+      }
+      .red {
+        color: #dc2626 !important;
+      }
+    </style>
+
+    <!-- ===== POPUP FILTER STYLES ===== -->
+    <style>
+      .popup-filter {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+        width: 300px;
+        max-height: 360px;
+        overflow: auto;
+        padding: 12px;
+        position: absolute;
+        z-index: 9999;
+      }
+      .popup-header {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .popup-header input {
+        flex: 1;
+        height: 38px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 8px 12px;
+        outline: none;
+      }
+      .popup-header input:focus {
+        border-color: #c7c9ff;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+      }
+      .popup-filter .btn {
+        display: block;
+        width: 100%;
+        height: 38px;
+        margin: 8px 0 6px;
+        border: 0;
+        border-radius: 10px;
+        padding: 0 14px;
+        background: #6366f1;
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      /* Custom checkbox row (item + "Hamısını seç") */
+      .pf-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 10px;
+        border-radius: 10px;
+        cursor: pointer;
+        user-select: none;
+        position: relative;
+      }
+      .pf-option:hover {
+        background: #f3f4f6;
+      }
+      .pf-option input[type="checkbox"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .pf-option .box {
+        width: 18px;
+        height: 18px;
+        border: 2px solid #cbd5e1;
+        border-radius: 6px;
+        background: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        transition: all 0.15s ease;
+        flex: 0 0 18px;
+      }
+      .pf-option .box::after {
+        content: "";
+        position: absolute;
+        width: 6px;
+        height: 12px;
+        border-right: 2px solid transparent;
+        border-bottom: 2px solid transparent;
+        transform: translate(-50%, -56%) rotate(45deg) scale(0);
+        left: 50%;
+        top: 50%;
+        transition: transform 0.12s ease, border-color 0.12s ease;
+      }
+      .pf-option[data-checked="true"] .box {
+        background: #6366f1;
+        border-color: #6366f1;
+      }
+      .pf-option[data-checked="true"] .box::after {
+        border-color: #fff;
+        transform: translate(-50%, -56%) rotate(45deg) scale(1);
+      }
+      .pf-option .label {
+        color: #111827;
+        font-size: 14px;
+        line-height: 1.2;
+      }
+    </style>
+
+    <script
+      src="https://code.jquery.com/jquery-3.7.1.min.js"
+      integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+      crossorigin="anonymous"
+    ></script>
+    <link rel="stylesheet" href="../assets/css/reset.css" />
+    <link
+      rel="stylesheet"
+      href="../node_modules/spectre.css/dist/spectre.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/excel-style.css" />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"
+    />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <script
+      src="https://kit.fontawesome.com/9aaaecc4d1.js"
+      crossorigin="anonymous"
+    ></script>
+    <style>
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .spinner-border {
+        width: 4rem;
+        height: 4rem;
+        border: 0.4em solid #ccc;
+        border-top-color: #007bff;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+    </style>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css"
+    />
+  </head>
+
+  <body>
+    <div
+      id="excel-upload-modal"
+      style="
+        display: none;
+        position: fixed;
+        top: 10%;
+        left: 10%;
+        width: 80%;
+        height: 80%;
+        background: white;
+        border: 1px solid #ccc;
+        z-index: 9999;
+        overflow: auto;
+        padding: 20px;
+      "
+    >
+      <h3>📋 Yüklənən Excel Məlumatları</h3>
+      <div id="modal-excel-table" style="width: 100%; height: 400px"></div>
+      <button id="save-uploaded-excel-btn" style="margin-top: 20px">
+        💾 Yadda saxla
+      </button>
+      <button
+        onclick="document.getElementById('excel-upload-modal').style.display='none'"
+        style="margin-top: 20px"
+      >
+        ❌ Bağla
+      </button>
+      <div
+        id="modal-summary"
+        style="margin-top: 10px; font-weight: bold; display: flex; gap: 2rem"
+      >
+        <div>📦 Qutu sayı: <span id="sum-ctn" class="sum-ctn">0</span></div>
+        <div>⚖️ Çəki: <span id="sum-weight" class="sum-weight">0</span> kg</div>
+        <div>📏 Kub: <span id="sum-cube" class="sum-kub">0</span> m³</div>
+        <div>💰 Məbləğ: <span id="sum-total" class="sum-amount">0</span> $</div>
+      </div>
+    </div>
+    <div class="container">
+      <nav class="sidebar" id="sidebarComponent"></nav>
+      <script>
+        // Sidebar yüklə
+        fetch("./sidebar.html")
+          .then((res) => res.text())
+          .then((html) => {
+            document.getElementById("sidebarComponent").innerHTML = html;
+          })
+          .catch((err) => console.error("❌ Sidebar yüklənmədi:", err));
+      </script>
+
+      <main class="content">
+        <div class="main">
+          <div
+            class="head_content"
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            "
+          >
+            <div class="text_content">
+              <h1>Expess anbarı məhsullar</h1>
+              <p>Anbar idarə etmə sisteminə xoş gəlmisiz 👋</p>
+            </div>
+            <div class="button_group">
+              <button class="port_button" data-port="2540">Guanzhou</button>
+              <button class="port_button" data-port="2530">Yiwu</button>
+              <button class="port_button" data-port="2550">Dubai</button>
+              <button class="port_button" data-port="2520">Türkiyə</button>
+            </div>
+          </div>
+          <style>
+            .button_group {
+              display: flex;
+              gap: 10px;
+            }
+
+            .port_button {
+              padding: 8px 16px;
+              font-size: 16px;
+              background-color: white;
+              color: black;
+              border: 2px solid #4caf50;
+              border-radius: 5px;
+              cursor: pointer;
+              transition: 0.3s;
+            }
+            .port_button:hover {
+              background: #4caf50;
+            }
+            .port_button.active {
+              background-color: #4caf50;
+              color: white;
+            }
+          </style>
+
+          <script>
+            // Yalnız appPort localStorage-da yoxdursa, default 2540 olaraq təyin et
+            if (!localStorage.getItem("appPort")) {
+              localStorage.setItem("appPort", "2540");
+            }
+          </script>
+
+          <div class="filter-container">
+            <h2>Məhsul Axtarış Filtri</h2>
+            <form id="filterForm" onsubmit="return false;">
+              <div class="filter-grid">
+                <input id="filter_kod" placeholder="Müştəri kodu" />
+                <input id="filter_alici" placeholder="Alıcı" />
+                <input id="filter_gonderen" placeholder="Göndərən" />
+                <input id="filter_employee" placeholder="Əməliyyatı edən" />
+                <input id="filter_elaqe" placeholder="Əlaqə nömrəsi" />
+                <input
+                  id="filter_mehsul_aciqlamasi"
+                  placeholder="Məhsul açıqlaması"
+                />
+                <input id="filter_konteyner" placeholder="Konteyner nömrəsi" />
+                <input id="filter_container_name" placeholder="Konteyner Adı" />
+                <input
+                  id="filter_start"
+                  type="date"
+                  placeholder="Başlanğıc tarix"
+                />
+                <input id="filter_end" type="date" placeholder="Son tarix" />
+                <input
+                  id="filter_min_total_qiymet"
+                  placeholder="Min Ümumi Qiymət"
+                />
+                <input
+                  id="filter_max_total_qiymet"
+                  placeholder="Max Ümumi Qiymət"
+                />
+                <input id="filter_min_odenen" placeholder="Min Ödənən" />
+                <input id="filter_max_odenen" placeholder="Max Ödənən" />
+                <input
+                  id="filter_limit_sayi"
+                  placeholder="Məhsul Limiti (mas. 100)"
+                />
+              </div>
+              <div class="filter-btns">
+                <button type="button" onclick="resetFilters()">Sıfırla</button>
+                <button type="submit" id="filterBtn">Axtar</button>
+              </div>
+            </form>
+          </div>
+          <div class="stats-wrapper">
+            <div class="stat-card">
+              <div class="stat-label">📦 Məhsul sayı</div>
+              <div id="stat-count" class="stat-value skeleton">----</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">💰 Ümumi Qiymət</div>
+              <div id="stat-total" class="stat-value skeleton">----</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">✅ Ödənən</div>
+              <div id="stat-odenen" class="stat-value skeleton">----</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">💳 Qalıq</div>
+              <div id="stat-qaliq" class="stat-value skeleton">----</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">💎 Əlavə Qiymət</div>
+              <div id="stat-extra-price" class="stat-value skeleton">----</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">🟪 Kub</div>
+              <div id="stat-kub" class="stat-value skeleton">----</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">⚖️ Çəki</div>
+              <div id="stat-ceki" class="stat-value skeleton">----</div>
+            </div>
+          </div>
+          <div class="button_group" style="padding: 0 0 20px">
+            <button onclick="addEmptyRow()">➕ Yeni Sətir Əlavə Et</button>
+            <button onclick="exportToExcel()">📥 Excelə Yüklə (.xlsx)</button>
+            <button
+              id="save_btn"
+              style="min-height: inherit; align-items: center"
+            >
+              💾 Yadda Saxla
+            </button>
+            <div id="changes-indicator" style="display: none; background: #ff6b6b; color: white; padding: 5px 10px; border-radius: 5px; font-size: 12px; margin-left: 10px;">
+              <span id="changes-count">0</span> dəyişiklik
+            </div>
+            <style>
+              .spinner {
+                display: inline-block;
+                width: 16px;
+                height: 16px;
+                border: 2px solid white;
+                border-top: 2px solid transparent;
+                border-radius: 50%;
+                animation: spin 0.8s linear infinite;
+                vertical-align: middle;
+                margin-left: 6px;
+              }
+
+              @keyframes spin {
+                to {
+                  transform: rotate(360deg);
+                }
+              }
+            </style>
+
+            <input id="globalSearch" placeholder="🔍 Ümumi axtarış..." />
+          </div>
+          <div class="upload-container" style="padding: 0 0 20px">
+            <div id="drop-zone" class="drop-zone">
+              <p>📂 Faylı bura ata bilərsən</p>
+              <span id="dropped-file-name" class="file-name"></span>
+              <span id="remove-file" class="remove-file" style="display: none"
+                >✖</span
+              >
+            </div>
+            <label for="uploadDate">Tarix seç:</label>
+            <input type="date" id="uploadDate" name="uploadDate" required />
+
+            <label for="excelFile" class="upload-label" style="display: none">
+              <i class="fas fa-file-upload"></i> Fayl seç
+            </label>
+            <input
+              type="file"
+              id="excelFile"
+              accept=".xlsx, .xls"
+              style="display: none"
+            />
+
+            <button id="uploadExcel" class="upload-button">
+              <i class="fas fa-cloud-upload-alt"></i> Yüklə
+            </button>
+          </div>
+          <div id="page-info"></div>
+          <div id="product-table"></div>
+          <div id="message"></div>
+
+          <div id="product-table"></div>
+          <div id="message"></div>
+          <!-- Tabulator JS -->
+          <script src="https://unpkg.com/tabulator-tables@5.5.0/dist/js/tabulator.min.js"></script>
+
+          <!-- SheetJS for XLSX export -->
+          <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+          <script>
+            let containers = [];
+
+            if (!localStorage.getItem("appPort")) {
+              localStorage.setItem("appPort", "2540");
+            }
+
+            // 2️⃣ Butonları götür
+            const buttons = document.querySelectorAll(".port_button");
+            const savedPort = localStorage.getItem("appPort");
+
+            // 3️⃣ Aktiv buttonu işarələ
+            buttons.forEach((btn) => {
+              if (btn.dataset.port === savedPort) {
+                btn.classList.add("active");
+              }
+            });
+
+            // 4️⃣ Button klik hadisəsi
+            buttons.forEach((button) => {
+              button.addEventListener("click", () => {
+                const port = button.dataset.port;
+                localStorage.setItem("appPort", port);
+                location.reload(); // 🔁 Səhifəni yenilə
+              });
+            });
+
+            // 5️⃣ API adresini formalaşdır
+            const defaultPort = "2540";
+            const currentPort = localStorage.getItem("appPort") || defaultPort;
+            const API_port = `http://72.60.37.53:${currentPort}`;
+
+            const fileInput = document.getElementById("excelFile");
+            const dropZone = document.getElementById("drop-zone");
+            const fileNameDisplay =
+              document.getElementById("dropped-file-name");
+            const removeBtn = document.getElementById("remove-file");
+            const uploadDate = document.getElementById("uploadDate");
+
+            // Dragover class
+            dropZone.addEventListener("dragover", (e) => {
+              e.preventDefault();
+              dropZone.classList.add("dragover");
+            });
+
+            dropZone.addEventListener("dragleave", () => {
+              dropZone.classList.remove("dragover");
+            });
+
+            // Fayl atılanda
+            dropZone.addEventListener("drop", (e) => {
+              e.preventDefault();
+              dropZone.classList.remove("dragover");
+
+              const file = e.dataTransfer.files[0];
+              if (file) {
+                fileInput.files = e.dataTransfer.files;
+                fileNameDisplay.textContent = file.name;
+                removeBtn.style.display = "inline";
+              }
+            });
+
+            // Fayl silmə
+            removeBtn.addEventListener("click", () => {
+              fileInput.value = "";
+              fileNameDisplay.textContent = "";
+              removeBtn.style.display = "none";
+            });
+
+            // ==== Upload düyməsi (sənin hissən) dəyişmədən işləyir ====
+            document
+              .querySelector(".upload-button")
+              .addEventListener("click", async () => {
+                const file = fileInput.files[0];
+                const selectedDate = uploadDate.value;
+
+                if (!file || !selectedDate) {
+                  alert("Fayl və tarix mütləqdir!");
+                  return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                  const data = new Uint8Array(e.target.result);
+                  const workbook = XLSX.read(data, { type: "array" });
+                  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                  const raw = XLSX.utils.sheet_to_json(sheet, {
+                    header: 1,
+                    defval: "",
+                  });
+
+                  showExcelModalWithData(raw, selectedDate);
+                };
+                reader.readAsArrayBuffer(file);
+              });
+            function parseNumericSafe(val) {
+              const match = String(val || "").match(/[\d.,]+/);
+              if (!match) return 0;
+              return parseFloat(match[0].replace(",", "."));
+            }
+
+            function normalizeHeader(text) {
+              return text
+                .toString()
+                .toUpperCase()
+                .replace(/İ/g, "I")
+                .replace(/Ş/g, "S")
+                .replace(/№/g, "NO")
+                .replace(/#/g, "NO")
+                .trim();
+            }
+
+            function findHeaderRowIndex(raw) {
+              for (let i = 0; i < raw.length; i++) {
+                const rowNormalized = raw[i].map((c) =>
+                  normalizeHeader(c || "")
+                );
+                const rowString = rowNormalized.join(" ");
+
+                const hasFis =
+                  rowString.includes("FIS") || rowString.includes("FISH");
+                const hasKod =
+                  rowString.includes("CODE") || rowString.includes("KOD");
+                const hasAlici = rowString.includes("TOURIST");
+
+                // 🔹 Yeni şərtlər:
+                const hasBLNO = rowString.includes("B/L NO");
+                const hasTOTALLOADED = rowString.includes("TOTAL LOADED");
+                const hasTOTALWEIGHT = rowString.includes("TOTAL WEIGHT");
+                const hasTOTALCUBE = rowString.includes("TOTAL CUBE");
+                const hasRATE = rowString.includes("RATE");
+
+                // Əgər köhnə şərtlər və ya yeni sütunlardan hər hansı biri varsa header qəbul edirik
+                if (
+                  (hasFis && hasKod) ||
+                  (hasFis && hasAlici) ||
+                  hasBLNO ||
+                  hasTOTALLOADED ||
+                  hasTOTALWEIGHT ||
+                  hasTOTALCUBE ||
+                  hasRATE
+                ) {
+                  return i;
+                }
+              }
+              return -1;
+            }
+
+            function findContainerNumber(raw) {
+              for (let row of raw) {
+                const normalizedRow = row.map((c) => normalizeHeader(c || ""));
+                const idx = normalizedRow.findIndex(
+                  (c) => c.includes("TIR NO") || c.includes("CONTAINER NO")
+                );
+                if (idx !== -1 && row[idx + 1]) {
+                  return String(row[idx + 1]).trim();
+                }
+              }
+              return "";
+            }
+
+            function parseManifestData(raw, selectedDate) {
+              const containerNumber = findContainerNumber(raw);
+
+              const headerIndex = findHeaderRowIndex(raw);
+              if (headerIndex === -1) {
+                toastr.error("Başlıq sətri tapılmadı!");
+                return [];
+              }
+
+              const headerRow = raw[headerIndex].map((h) => normalizeHeader(h));
+
+              const colIndex = {
+                N: headerRow.findIndex((h) => h === "N"),
+                FIS: headerRow.findIndex(
+                  (h) => h.includes("FIS") || h.includes("B/L NO")
+                ),
+
+                KOD: headerRow.findIndex(
+                  (h) => h.includes("CODE") || h.includes("KOD")
+                ),
+                ALICI: headerRow.findIndex((h) => h.includes("TOURIST")),
+                ELAQE: headerRow.findIndex((h) => h.includes("BUYER")),
+                QUTU: headerRow.findIndex((h) => h.includes("TOTAL CTN")),
+                SAY: headerRow.findIndex((h) => h.includes("TOTAL NUMBER")),
+                CEKI: headerRow.findIndex((h) => h.includes("TOTAL WEIGHT")),
+                YUKLENEN: headerRow.findIndex((h) =>
+                  h.includes("TOTAL LOADED")
+                ),
+                KUB: headerRow.findIndex((h) => h.includes("TOTAL CUBE")),
+                QIYMET: headerRow.findIndex((h) => h.includes("RATE")),
+                ELAVE_CEKI: headerRow.findIndex((h) =>
+                  h.includes("OWER WEIGHT")
+                ),
+                TARIF: headerRow.findIndex((h) => h.includes("OWER RATE")),
+                ELAVE_QIYMET: headerRow.findIndex((h) =>
+                  h.includes("OW1 AMOUNT")
+                ),
+                TOTAL_QIYMET: headerRow.findIndex((h) =>
+                  h.includes("TOTAL AMOUNT")
+                ),
+                EXTRA: headerRow.findIndex((h) => h.includes("EXTRA")),
+                ACIQLAMA: headerRow.findIndex((h) => h.includes("REMARKS")),
+              };
+
+              return raw
+                .slice(headerIndex + 1)
+                .filter((row) =>
+                  row.some((cell) => cell && cell.toString().trim() !== "")
+                )
+                .map((row) => ({
+                  konteyner_nomresi: containerNumber, // 🔹 Excel-dən götürülən
+                  konteyner_adi: "", // 🔹 Boş
+                  id:
+                    colIndex.N >= 0 ? String(row[colIndex.N] || "").trim() : "",
+                  fis: String(row[colIndex.FIS] || "").trim(),
+                  kod: String(row[colIndex.KOD] || "").trim(),
+                  alici: String(row[colIndex.ALICI] || "").trim(),
+                  elaqe: String(row[colIndex.ELAQE] || "").trim(),
+                  total_ctn: parseNumericSafe(row[colIndex.QUTU]),
+                  umumi_ceki: parseNumericSafe(row[colIndex.CEKI]),
+                  total_kub: parseNumericSafe(row[colIndex.KUB]),
+                  qiymet: parseNumericSafe(row[colIndex.QIYMET]),
+                  hesablanma_usulu: "xususi",
+                  elave_ceki: parseFloat(parseNumericSafe(row[colIndex.ELAVE_CEKI]).toFixed(2)),
+                  elave_ceki_tarifi: parseFloat(parseNumericSafe(row[colIndex.TARIF]).toFixed(2)),
+                  elave_ceki_total_qiymet: parseFloat(parseNumericSafe(
+                    row[colIndex.ELAVE_QIYMET]
+                  ).toFixed(2)),
+                  total_qiymet: roundUpPrice(parseNumericSafe(row[colIndex.TOTAL_QIYMET])),
+                  mehsul_aciqlamasi: String(
+                    row[colIndex.ACIQLAMA] || ""
+                  ).trim(),
+                  extra: String(row[colIndex.EXTRA] || "").trim(),
+                  extra_fee: 0,
+                  yaradilma_tarixi: selectedDate,
+                }));
+            }
+
+            // ==== Helpers (saxlanan dəyərləri təmizlə) ====
+            const to2 = (v) => {
+              const n = Number(String(v).replace(/\s/g, "").replace(",", "."));
+              return Number.isFinite(n) ? +n.toFixed(2) : 0;
+            };
+            const toInt = (v) => {
+              const n = Number(String(v).replace(/\s/g, "").replace(",", "."));
+              return Number.isFinite(n) ? n : 0;
+            };
+            const toIntAll = (v) => {
+              const n = Number(String(v).replace(/\s/g, "").replace(",", "."));
+              return Number.isFinite(n) ? n : 0;
+            };
+
+            // Header sətrini tapır (KOD, RATE və s. açar sözlərdən)
+            function findHeaderRowIndex(rows) {
+              const keys = [
+                "KOD",
+                "TOURIST NAME",
+                "TOTAL WEIGHT",
+                "RATE",
+                "B/L",
+                "B/L NO",
+                "TOURIST PHONE",
+              ];
+              for (let i = 0; i < rows.length; i++) {
+                const up = rows[i].map((c) => String(c).trim().toUpperCase());
+                const hit = keys.filter((k) =>
+                  up.some((x) => x.includes(k))
+                ).length;
+                if (hit >= 2) return i;
+              }
+              return 0;
+            }
+
+            // ==== Renderer-lər (ekranda məcburi format) ====
+            function twoDecimalsRenderer(instance, td, row, col, prop, value) {
+              Handsontable.renderers.TextRenderer.apply(this, arguments);
+              const n = Number(value);
+              td.textContent = Number.isFinite(n) ? n.toFixed(2) : value ?? "";
+              td.classList.add("htRight");
+            }
+
+            function integerRenderer(instance, td, row, col, prop, value) {
+              Handsontable.renderers.TextRenderer.apply(this, arguments);
+              const n = Number(value);
+              // Для веса и куба не округляем до целых чисел
+              if (prop === 'umumi_ceki' || prop === 'total_kub') {
+                td.textContent = Number.isFinite(n) ? String(n) : value ?? "";
+              } else {
+                td.textContent = Number.isFinite(n)
+                  ? String(Math.trunc(n))
+                  : value ?? "";
+              }
+              td.classList.add("htRight");
+            }
+
+            let modalHot = null;
+
+            // ==== Excel-dən gələn xam datanı oxu + 2 onluğa sal + cədvəli qur ====
+            function showExcelModalWithData(raw, selectedDate) {
+              document.getElementById("excel-upload-modal").style.display =
+                "block";
+
+              const S = (v) => String(v ?? "").trim(); // string normalizer
+
+              const headerIdx = findHeaderRowIndex(raw);
+              const dataRows = raw.slice(headerIdx + 1).filter((row) => {
+                // boş və ya başlıq kimi sətirləri at
+                const c0 = (row[0] ?? "").toString().trim().toUpperCase();
+                const c1 = (row[1] ?? "").toString().trim().toUpperCase();
+                if (c0 === "N" || c0 === "NO" || c1 === "KOD") return false;
+                return row.some((cell) => String(cell).trim() !== "");
+              });
+
+              // Excel sütun düzülüşü:
+              // [NO, KOD, B/L NO, TOURIST NAME, TOURIST PHONE, TOTAL LOADED, TOTAL WEIGHT, TOTAL CUB, RATE, OWER WEIGHT, OWER RATE, OW1 AMOUNT, TOTAL AMOUNT, DESCRIPTION, EX. EXPLANATION, Extra Fee]
+              const formattedData = dataRows.map((r) => {
+                const extraFee = toIntAll(r[15]);
+                const totalAmount = toIntAll(r[12]);
+                const finalTotal = totalAmount + extraFee;
+                
+                return {
+                  kontejner_nomresi: "", // lazım olsa sonradan doldurarsan
+                  kontejner_adi: "",
+                  id: "",
+                  fis: S(r[2]),
+                  kod: r[1] || "",
+                  alici: r[3] || "",
+                  elaqe: r[4] || "",
+                  total_ctn: toIntAll(r[5]),
+                  umumi_ceki: toIntAll(r[6]),
+                  total_kub: toIntAll(r[7]),
+                  qiymet: toIntAll(r[8]),
+                  elave_ceki: to2(r[9]),
+                  elave_ceki_tarifi: to2(r[10]),
+                  elave_ceki_total_qiymet: to2(r[11]), // << bu sütun screenshot-dakı "Elave ceki qiyməti"
+                  total_qiymet: roundUpPrice(finalTotal), // total_qiymet + extra_fee - округляем вверх
+                  mehsul_aciqlamasi: r[13] || "",
+                  extra: r[14] || "",
+                  extra_fee: extraFee,
+                  yaradilma_tarixi: selectedDate,
+                };
+              });
+
+              if (modalHot) modalHot.destroy();
+
+              modalHot = new Handsontable(
+                document.getElementById("modal-excel-table"),
+                {
+                  data: formattedData,
+                  rowHeaders: true,
+                  colHeaders: [
+                    "Konteyner №",
+                    "Konteyner Adı",
+                    "ID",
+                    "Fiş",
+                    "Kod",
+                    "Alıcı",
+                    "Əlaqə",
+                    "Qutu sayı",
+                    "Çəki",
+                    "Kub",
+                    "Qiymət (Rate)",
+                    "Ower weight",
+                    "Ower rate",
+                    "Elave ceki qiyməti",
+                    "Yekun qiymət",
+                    "Açıqlama",
+                    "Extra",
+                    "Extra Fee",
+                    "Tarix",
+                  ],
+                  columns: [
+                    { data: "konteyner_nomresi" },
+                    { data: "container_name" },
+
+                    { data: "id", readOnly: true },
+                    { data: "fis" },
+                    { data: "kod" },
+                    { data: "alici" },
+                    { data: "elaqe" },
+
+                    {
+                      data: "total_ctn",
+                      type: "numeric",
+                      renderer: integerRenderer,
+                    },
+
+                    {
+                      data: "umumi_ceki",
+                      type: "numeric",
+                      renderer: integerRenderer,
+                    },
+                    {
+                      data: "total_kub",
+                      type: "numeric",
+                      renderer: integerRenderer,
+                    },
+                    {
+                      data: "qiymet",
+                      type: "numeric",
+                      renderer: integerRenderer,
+                    },
+                    {
+                      data: "elave_ceki",
+                      type: "numeric",
+                      renderer: twoDecimalsRenderer,
+                    },
+                    {
+                      data: "elave_ceki_tarifi",
+                      type: "numeric",
+                      renderer: twoDecimalsRenderer,
+                    },
+                    {
+                      data: "elave_ceki_total_qiymet",
+                      type: "numeric",
+                      renderer: twoDecimalsRenderer,
+                    }, // << burda da renderer
+                    {
+                      data: "total_qiymet",
+                      type: "numeric",
+                      renderer: integerRenderer,
+                    },
+
+                    { data: "mehsul_aciqlamasi" },
+                    { data: "extra" },
+                    {
+                      data: "extra_fee",
+                      type: "numeric",
+                      renderer: integerRenderer,
+                    },
+
+                    {
+                      data: "yaradilma_tarixi",
+                      type: "date",
+                      dateFormat: "YYYY-MM-DD",
+                      correctFormat: true,
+                    },
+                  ],
+
+                  // Edit zamanı da normallaşdır (dəyişən dəyərlər tam ədəd saxlanacaq)
+                  afterChange(changes, source) {
+                    if (
+                      !changes ||
+                      source === "loadData" ||
+                      source === "roundFix"
+                    )
+                      return;
+
+                    const intProps = new Set([
+                      "total_ctn",
+                      "umumi_ceki",
+                      "total_kub",
+                      "qiymet",
+                      "total_qiymet",
+                      "extra_fee",
+                    ]);
+                    
+                    const decimalProps = new Set([
+                      "elave_ceki",
+                      "elave_ceki_tarifi", 
+                      "elave_ceki_total_qiymet",
+                    ]);
+
+                    for (const [row, prop, oldV, newV] of changes) {
+                      if (intProps.has(prop)) {
+                        this.setDataAtRowProp(
+                          row,
+                          prop,
+                          toIntAll(newV),
+                          "roundFix"
+                        );
+                      } else if (decimalProps.has(prop)) {
+                        this.setDataAtRowProp(
+                          row,
+                          prop,
+                          to2(newV),
+                          "roundFix"
+                        );
+                      }
+                    }
+                    updateModalSums?.();
+                  },
+
+                  afterLoadData: () => updateModalSums?.(),
+
+                  height: 400,
+                  filters: true,
+                  dropdownMenu: true,
+                  stretchH: "all",
+                  licenseKey: "non-commercial-and-evaluation",
+                }
+              );
+            }
+
+            function updateModalSums() {
+              if (!modalHot) return;
+
+              const data = modalHot.getData();
+              let totalCtn = 0,
+                totalWeight = 0,
+                totalKub = 0,
+                totalAmount = 0;
+
+              data.forEach((row) => {
+                totalCtn += Math.trunc(parseFloat(row[7]) || 0); // Qutu sayı
+                totalWeight += parseFloat(row[8]) || 0; // Çəki
+                totalKub += parseFloat(row[9]) || 0; // Kub
+                totalAmount += roundUpPrice(parseFloat(row[14]) || 0); // Məbləğ (Yekun qiymət) - округляем вверх
+              });
+
+              document.querySelector(".sum-ctn").textContent = totalCtn;
+              document.querySelector(".sum-weight").textContent = totalWeight;
+              document.querySelector(".sum-kub").textContent = totalKub;
+              document.querySelector(".sum-amount").textContent = totalAmount;
+            }
+
+            document.getElementById("save-uploaded-excel-btn").onclick =
+              async () => {
+                const cleaned = modalHot.getSourceData(); // 🔹 Array yox, obyektlər
+
+                if (!cleaned.length) {
+                  toastr.warning("⚠️ Keçərli məlumat tapılmadı!");
+                  return;
+                }
+
+                try {
+                  const response = await fetch(`${API_port}/save-products`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ products: cleaned }),
+                  });
+
+                  console.log(cleaned);
+
+                  const result = await response.json();
+
+                  if (!response.ok) {
+                    toastr.error(
+                      `🚫 Xəta: ${result.error || "Məlumat saxlanmadı!"}`
+                    );
+                    return;
+                  }
+
+                  const parts = [];
+                  if (result.inserted > 0)
+                    parts.push(`✅ Əlavə: ${result.inserted}`);
+                  if (result.updated > 0)
+                    parts.push(`🛠️ Yenilənmiş: ${result.updated}`);
+                  if (result.skipped > 0)
+                    parts.push(`⏭️ Keçildi: ${result.skipped}`);
+
+                  toastr.success(parts.join(" | "));
+                  document.getElementById("excel-upload-modal").style.display =
+                    "none";
+                } catch (error) {
+                  console.error("❌ Serverlə əlaqə zamanı xəta:", error);
+                  toastr.error("🧨 Serverlə əlaqə zamanı xəta baş verdi!");
+                }
+              };
+
+            function formatNumber(value, fraction = 2) {
+              return value
+                .toFixed(fraction)
+                .replace(/\B(?=(\d{3})+(?!\d))/g, " ")
+                .replace(".", ","); // Əgər nöqtə vergüllə əvəzlənməlidirsə
+            }
+
+            // Функция для округления цен вверх
+            function roundUpPrice(value) {
+              return Math.ceil(parseFloat(value) || 0);
+            }
+
+            function updateStats() {
+              if (!tableInstance) return;
+
+              const data = tableInstance.getData("active");
+
+              const count = data.length;
+              const total = data.reduce(
+                (sum, r) => sum + (parseFloat(r.total) || 0),
+                0
+              );
+              const odenen = data.reduce(
+                (sum, r) => sum + (parseFloat(r.odenen) || 0),
+                0
+              );
+              const qaliq = total - odenen;
+              const elave = data.reduce(
+                (sum, r) => sum + (parseFloat(r.elave_qiymet) || 0),
+                0
+              );
+              const kub = data.reduce(
+                (sum, r) => sum + (parseFloat(r.kub) || 0),
+                0
+              );
+              const ceki = data.reduce(
+                (sum, r) => sum + (parseFloat(r.ceki) || 0),
+                0
+              );
+
+              const statMap = [
+                { id: "stat-count", value: `${formatNumber(count, 0)} ədəd` },
+                { id: "stat-total", value: `${formatNumber(roundUpPrice(total))} ₼` },
+                {
+                  id: "stat-odenen",
+                  value: `${formatNumber(roundUpPrice(odenen))} ₼`,
+                  colorClass: "green",
+                },
+                {
+                  id: "stat-qaliq",
+                  value: `${formatNumber(roundUpPrice(qaliq))} ₼`,
+                  colorClass: qaliq > 0 ? "red" : "green",
+                },
+                { id: "stat-extra-price", value: `${formatNumber(roundUpPrice(elave))} ₼` },
+                { id: "stat-kub", value: `${formatNumber(kub)}` },
+                { id: "stat-ceki", value: `${formatNumber(ceki)}` },
+              ];
+
+              // Сразу обновляем статистику без скелетона
+              statMap.forEach(({ id, value, colorClass }) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.remove("skeleton", "green", "red");
+                el.textContent = value;
+                if (colorClass) el.classList.add(colorClass);
+              });
+            }
+
+            setTimeout(() => {
+              document
+                .getElementById("globalSearch")
+                .addEventListener("input", function () {
+                  if (!tableInstance) return;
+                  const keyword = this.value.toLowerCase();
+                  tableInstance.setFilter(
+                    (data, filterParams) => {
+                      return Object.values(data).some((val) =>
+                        val
+                          ?.toString()
+                          .toLowerCase()
+                          .includes(filterParams.keyword)
+                      );
+                    },
+                    { keyword }
+                  );
+                  // Обновляем статистику сразу после фильтрации
+                  setTimeout(() => {
+                    updateStats();
+                  }, 100);
+                });
+            }, 1000); // Tabulatorun tam yüklənməsini gözlə
+          </script>
+          <script>
+            let originalData = [];
+            let changedRows = new Set(); // Dəyişdirilən sətirlərin ID-lərini saxlayır
+            let newRows = new Set(); // Yeni əlavə edilən sətirlərin ID-lərini saxlayır
+            let originalRowData = new Map(); // Hər sətrin orijinal məlumatlarını saxlayır
+
+            const API = `http://72.60.37.53:${currentPort}`;
+            console.log(API);
+            
+            let tableInstance;
+            let popupElement;
+            function exportToExcel() {
+              if (tableInstance) {
+                tableInstance.download("xlsx", "mehsullar.xlsx", {
+                  sheetName: "Məhsullar",
+                });
+              }
+            }
+
+            async function sendDataToServer(data, endpoint, chunkSize = 100) {
+              console.log("Göndərilir:", data.length, "sətir");
+
+              try {
+                for (let i = 0; i < data.length; i += chunkSize) {
+                  const chunk = data.slice(i, i + chunkSize);
+                  const response = await fetch(`${API}/${endpoint}`, {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ products: chunk }),
+                  });
+
+                  const result = await response.json();
+                  if (!response.ok) {
+                    console.error("❌ Backend xətası:", result);
+                    toastr.error("❌ Serverdə xəta baş verdi!");
+                    return false;
+                  }
+                }
+
+                toastr.success("✅ Bütün məlumatlar uğurla göndərildi!");
+                return true;
+              } catch (error) {
+                console.error("❌ Şəbəkə xətası:", error);
+                toastr.error("❌ Serverə bağlantı zamanı xəta!");
+                return false;
+              }
+            }
+
+            document.addEventListener("DOMContentLoaded", () => {
+              const btn = document.getElementById("save_btn");
+
+              btn.onclick = async () => {
+                if (!tableInstance) return;
+
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '💾 Saxlanır... <span class="spinner"></span>';
+                btn.disabled = true;
+
+                try {
+                  // Yalnız dəyişdirilən və əlavə edilən sətirləri topla
+                  const rowsToSend = [];
+                  const allRows = tableInstance.getRows();
+
+                  allRows.forEach((rowComponent) => {
+                    const row = rowComponent.getData();
+                    const rowId = row.id || row.tempId;
+                    
+                    // Yeni sətir və ya dəyişdirilən sətir
+                    if (newRows.has(rowId) || changedRows.has(rowId)) {
+                      // Boş sətirləri yoxla
+                      const isAllEmpty = Object.entries(row).every(
+                        ([key, val]) =>
+                          key === "id" || key === "tempId" || val === "" || val === 0 || val === null
+                      );
+                      
+                      if (!isAllEmpty) {
+                        rowsToSend.push(row);
+                      }
+                    }
+                  });
+
+                  console.log("📊 Dəyişiklik statistikası:");
+                  console.log("🆕 Yeni sətirlər:", newRows.size);
+                  console.log("🔄 Dəyişdirilən sətirlər:", changedRows.size);
+                  console.log("📤 Göndəriləcək sətirlər:", rowsToSend.length);
+
+                  if (rowsToSend.length === 0) {
+                    toastr.warning(
+                      "⚠️ Yadda saxlanacaq heç bir dəyişiklik yoxdur!"
+                    );
+                    return;
+                  }
+
+                  const payload = rowsToSend.map((row) => ({
+                    id: row.id || null,
+                    konteyner_nomresi: row.konteyner_nomresi,
+                    container_name: row.container_name,
+                    fis: row.fis,
+                    kod: row.kod,
+                    gonderen: row.gonderen,
+                    alici: row.alici,
+                    elaqe: row.elaqe,
+                    total_ctn: parseInt(row.qutu) || 0,
+                    sayi: parseInt(row.say) || 0,
+                    umumi_ceki: parseFloat(row.ceki) || 0,
+                    umumi_yuklenen: parseFloat(row.yuklenen) || 0,
+                    total_kub: parseFloat(row.kub) || 0,
+                    qiymet: parseFloat(row.qiymet) || 0,
+                    hesablanma_usulu: ["ceki", "kub", "xususi"].includes(
+                      (row.hesab || "").toLowerCase()
+                    )
+                      ? row.hesab.toLowerCase()
+                      : "xususi",
+
+                    total_qiymet: roundUpPrice(parseFloat(row.total) || 0),
+                    odenen: roundUpPrice(parseFloat(row.odenen) || 0),
+                    qaliq: roundUpPrice(parseFloat(row.qaliq) || 0),
+                    elave_ceki: parseFloat(row.elave_ceki) || 0,
+                    elave_ceki_tarifi: parseFloat(row.tarif) || 0,
+                    elave_ceki_total_qiymet: parseFloat(row.elave_qiymet) || 0,
+                    extra: row.extra,
+                    extra_fee: parseFloat(row.extra_fee) || 0,
+                    mehsul_aciqlamasi: row.aciqlama,
+                    yaradilma_tarixi: row.tarix
+                      ? row.tarix.toString().substring(0, 10)
+                      : new Date().toISOString().substring(0, 10),
+                    user_id: localStorage.getItem("user_id") || null,
+                  }));
+
+                  console.log(rowsToSend);
+
+                  console.log("Göndərilən payload:", payload.length, "sətir");
+                  const ok = await sendDataToServer(payload, "save-products");
+                  
+                  if (ok) {
+                    // Uğurlu saxlanma sonrası izləməni təmizlə və səhifəni yenilə
+                    changedRows.clear();
+                    newRows.clear();
+                    updateChangesIndicator();
+                    
+                    toastr.success(`✅ ${payload.length} sətir uğurla saxlandı!`);
+                    setTimeout(() => location.reload(), 800);
+                  }
+                  
+                } catch (err) {
+                  console.error("❌ Xəta:", err);
+                  toastr.error("❌ Saxlanarkən xəta baş verdi!");
+                } finally {
+                  btn.innerHTML = originalHTML;
+                  btn.disabled = false;
+                }
+              };
+            });
+
+            function getEmptyRowData() {
+              return {
+                id: "",
+                konteyner_nomresi: "",
+                container_name: "",
+                fis: "",
+                kod: "",
+                gonderen: "",
+                alici: "",
+                elaqe: "",
+                qutu: "",
+                say: "",
+                ceki: "",
+                yuklenen: "",
+                kub: "",
+                qiymet: "",
+                hesab: "",
+                total: 0,
+                odenen: 0,
+                qaliq: 0,
+                elave_ceki: "",
+                tarif: "",
+                elave_qiymet: "",
+                extra: "",
+                extra_fee: 0,
+                aciqlama: "",
+                tarix: "",
+              };
+            }
+
+            function addEmptyRow() {
+              if (tableInstance) {
+                const newRowData = getEmptyRowData();
+                const tempId = 'new_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                newRowData.tempId = tempId; // Müvəqqəti ID
+                tableInstance.addRow(newRowData, true);
+                newRows.add(tempId); // Yeni sətir olaraq işarələ
+                updateChangesIndicator(); // Göstəricini yenilə
+                console.log('✅ Yeni sətir əlavə edildi:', tempId);
+              }
+            }
+
+            // Dəyişiklikləri izləmək üçün funksiya
+            function trackRowChanges(rowComponent, field, oldValue, newValue) {
+              const rowData = rowComponent.getData();
+              const rowId = rowData.id || rowData.tempId;
+              
+              if (!rowId) return;
+              
+              // Yeni sətir deyilsə və dəyişiklik varsa
+              if (!newRows.has(rowId) && oldValue !== newValue) {
+                changedRows.add(rowId);
+                console.log('🔄 Sətir dəyişdirildi:', rowId, field, oldValue, '→', newValue);
+                updateChangesIndicator();
+              }
+            }
+
+            // Dəyişiklik göstəricisini yenilə
+            function updateChangesIndicator() {
+              const totalChanges = newRows.size + changedRows.size;
+              const indicator = document.getElementById('changes-indicator');
+              const countSpan = document.getElementById('changes-count');
+              
+              if (totalChanges > 0) {
+                indicator.style.display = 'inline-block';
+                countSpan.textContent = totalChanges;
+              } else {
+                indicator.style.display = 'none';
+              }
+            }
+
+            // Orijinal məlumatları saxla
+            function storeOriginalData(data) {
+              originalRowData.clear();
+              data.forEach(row => {
+                const rowId = row.id || row.tempId;
+                if (rowId) {
+                  originalRowData.set(rowId, JSON.parse(JSON.stringify(row)));
+                }
+              });
+            }
+
+            function round(val) {
+              return val ? parseFloat(val) : "";
+            }
+
+            function fixed(val) {
+              return val ? parseFloat(val) : 0;
+            }
+
+            // ====== POPUP FILTER ======
+            function createPopupFilter(field) {
+              return function (e, column) {
+                e.stopPropagation();
+
+                // Eyni field-a ikinci klik → bağla
+                if (popupElement && popupElement.dataset.field === field) {
+                  popupElement.remove();
+                  popupElement = null;
+                  return;
+                }
+                if (popupElement) {
+                  popupElement.remove();
+                  popupElement = null;
+                }
+
+                // Popup
+                popupElement = document.createElement("div");
+                popupElement.className = "popup-filter";
+                popupElement.dataset.field = field;
+                popupElement.style.position = "absolute";
+                popupElement.style.zIndex = 9999;
+
+                // 1) Dəyərləri HAZIRDA görsənən (filtrlənmiş) satırlardan topla
+                const activeRows = tableInstance.getRows
+                  ? tableInstance.getRows("active")
+                  : [];
+                const baseData = activeRows.length
+                  ? activeRows.map((r) => r.getData())
+                  : tableInstance.getData();
+                const allValues = [
+                  ...new Set(baseData.map((item) => item?.[field])),
+                ];
+
+                // ----- HEADER -----
+                const header = document.createElement("div");
+                header.className = "popup-header";
+                header.style.padding = "10px";
+                header.style.display = "flex";
+                header.style.flexDirection = "column"; // istədiyin kimi
+                // header input
+                const searchInput = document.createElement("input");
+                searchInput.type = "text";
+                searchInput.placeholder = "Axtar...";
+                searchInput.style.width = "100%";
+                searchInput.style.padding = "10px";
+                searchInput.style.borderRadius = "10px";
+                searchInput.style.border = "1px solid #e7e7f0";
+                header.appendChild(searchInput);
+                // header separator
+                const hr = document.createElement("div");
+                hr.style.height = "1px";
+                hr.style.background = "#e7e7f0";
+                hr.style.margin = "10px 0";
+                header.appendChild(hr);
+                // header apply btn
+                const applyBtn = document.createElement("button");
+                applyBtn.textContent = "Filtrlə";
+                applyBtn.style.display = "block";
+                applyBtn.style.width = "100%";
+                applyBtn.style.padding = "10px 12px";
+                applyBtn.style.borderRadius = "10px";
+                applyBtn.style.border = "0";
+                applyBtn.style.background = "#5956e9";
+                applyBtn.style.color = "#fff";
+                applyBtn.style.fontWeight = "600";
+                applyBtn.style.marginBottom = "10px";
+                header.appendChild(applyBtn);
+
+                // ----- BODY -----
+                const body = document.createElement("div");
+                body.className = "popup-body";
+                body.style.maxHeight = "280px";
+                body.style.overflow = "auto";
+                body.style.padding = "0 10px 10px 10px";
+
+                // Master: Hamısını seç
+                const selectAllWrap = document.createElement("label");
+                selectAllWrap.style.cssText =
+                  "display:flex;align-items:center;gap:8px;margin:8px 0;";
+                const selectAll = document.createElement("input");
+                selectAll.type = "checkbox";
+                selectAll.id = "pf_select_all";
+                selectAll.checked = false;
+                selectAllWrap.appendChild(selectAll);
+                selectAllWrap.appendChild(
+                  document.createTextNode(" Hamısını seç")
+                );
+
+                // Mövcud filtrlərdən bu field üçün seçilmişləri götür
+                const currentFilters =
+                  (tableInstance.getFilters && tableInstance.getFilters()) ||
+                  [];
+                const preSelected =
+                  currentFilters.find(
+                    (f) => f.field === field && f.type === "in"
+                  )?.value || [];
+
+                // Itemləri BİR DƏFƏ qururuq, sonra sadəcə gizlədib-göstəririk
+                const items = []; // { value, labelEl, checkboxEl }
+                function buildList(values) {
+                  body.innerHTML = "";
+                  values.forEach((val) => {
+                    const label = document.createElement("label");
+                    label.style.display = "flex";
+                    label.style.alignItems = "center";
+                    label.style.gap = "8px";
+                    label.style.padding = "4px 0";
+
+                    const cb = document.createElement("input");
+                    cb.type = "checkbox";
+                    cb.className = "pf-item";
+                    cb.value = String(val);
+                    cb.checked = preSelected.length
+                      ? preSelected.some((v) => String(v) === String(val))
+                      : selectAll.checked;
+
+                    const text = document.createTextNode(
+                      val === "" || val == null ? " (boş)" : " " + val
+                    );
+
+                    label.appendChild(cb);
+                    label.appendChild(text);
+                    body.appendChild(label);
+
+                    items.push({ value: val, labelEl: label, checkboxEl: cb });
+                  });
+
+                  // item dəyişəndə master-ı yalnız GÖRÜNƏN itemlərə görə sync et
+                  body.addEventListener("change", (ev) => {
+                    if (ev.target && ev.target.classList.contains("pf-item")) {
+                      const visibleItems = items.filter(
+                        (it) => it.labelEl.style.display !== "none"
+                      );
+                      if (visibleItems.length) {
+                        selectAll.checked = visibleItems.every(
+                          (it) => it.checkboxEl.checked
+                        );
+                      } else {
+                        selectAll.checked = false;
+                      }
+                    }
+                  });
+                }
+
+                buildList(allValues);
+
+                // Axtarış: re-render YOX, sadəcə görünənləri filtrə uyğun gizlət/göstər
+                function applyLocalFilter() {
+                  const s = searchInput.value.toLowerCase();
+                  items.forEach((it) => {
+                    const match = String(it.value).toLowerCase().includes(s);
+                    it.labelEl.style.display = match ? "flex" : "none";
+                  });
+                  // master-ı görünənlərə görə yenilə
+                  const visibleItems = items.filter(
+                    (it) => it.labelEl.style.display !== "none"
+                  );
+                  selectAll.checked =
+                    visibleItems.length > 0 &&
+                    visibleItems.every((it) => it.checkboxEl.checked);
+                  body.scrollTop = 0;
+                }
+                searchInput.addEventListener("input", applyLocalFilter);
+
+                // Master yalnız GÖRÜNƏN itemləri işarələsin
+                selectAll.addEventListener("change", () => {
+                  const visibleItems = items.filter(
+                    (it) => it.labelEl.style.display !== "none"
+                  );
+                  visibleItems.forEach(
+                    (it) => (it.checkboxEl.checked = selectAll.checked)
+                  );
+                });
+
+                // Filtrlə (digər sütunların filtrlərini saxla)
+                applyBtn.onclick = () => {
+                  // Seçilmişlərin siyahısı (bütün itemlərdən — görünən/gizli fərqi yoxdur)
+                  const selected = items
+                    .filter((it) => it.checkboxEl.checked)
+                    .map((it) => {
+                      const v = String(it.checkboxEl.value);
+                      return /^\d+(\.\d+)?$/.test(v) ? Number(v) : v;
+                    });
+
+                  const existing =
+                    (tableInstance.getFilters && tableInstance.getFilters()) ||
+                    [];
+                  const withoutThisField = existing.filter(
+                    (f) => f.field !== field
+                  );
+                  const newFilters = [...withoutThisField];
+
+                  if (selected.length === 0) {
+                    newFilters.push({
+                      field,
+                      type: "in",
+                      value: ["__never__"],
+                    });
+                  } else if (selected.length === allValues.length) {
+                    // hamısı seçilib → bu sahə üzrə filter əlavə etmirik
+                  } else {
+                    newFilters.push({ field, type: "in", value: selected });
+                  }
+
+                  tableInstance.setFilter(newFilters);
+
+                  popupElement.remove();
+                  popupElement = null;
+                };
+
+                // DOM-a yığ
+                popupElement.appendChild(header);
+                popupElement.appendChild(selectAllWrap);
+                popupElement.appendChild(body);
+                document.body.appendChild(popupElement);
+
+                // Mövqeləndirmə
+                const rect = e.target.getBoundingClientRect();
+                popupElement.style.top = rect.bottom + window.scrollY + "px";
+                popupElement.style.left = rect.left + window.scrollX + "px";
+
+                // Çöldə klik → bağla
+                const listener = (event) => {
+                  if (popupElement && !popupElement.contains(event.target)) {
+                    popupElement.remove();
+                    popupElement = null;
+                    document.removeEventListener("click", listener);
+                  }
+                };
+                setTimeout(
+                  () => document.addEventListener("click", listener),
+                  0
+                );
+              };
+            }
+
+            let owners = [];
+            let ownersByCode = new Map();
+
+            const normCode = (s) => (s || "").toString().trim().toUpperCase();
+            const normName = (s) =>
+              (s || "").toString().replace(/\s+/g, " ").trim().toUpperCase();
+
+            async function fetchOwnerCodes() {
+              const response = await fetch(`${API}/get-user-phones`);
+              const result = await response.json();
+              if (response.ok && result.customers) {
+                owners = result.customers.map((user) => ({
+                  customer_code: (user.customer_code || "").toString().trim(),
+                  customer_name: (user.customer_name || "").toString().trim(),
+                  customer_number: (user.customer_number || "")
+                    .toString()
+                    .trim(),
+                }));
+                ownersByCode = new Map(
+                  owners.map((o) => [normCode(o.customer_code), o])
+                );
+              }
+            }
+
+            let containerList = []; // Bütün konteynerlər üçün global dəyişən
+
+            // Səhifə yüklənəndə bir dəfə fetch et
+            fetch(
+              `http://72.60.37.53:${currentPort}/container-filter-tabulator`
+            )
+              .then((res) => res.json())
+              .then((data) => {
+                containerList = data;
+                console.log("Bütün konteynerlər:", containerList);
+              });
+
+            // Cədvəl yaratma funksiyası
+            function createTable(data) {
+              const fields = [
+                "konteyner_nomresi",
+                "container_name",
+                "fis",
+                "kod",
+                "gonderen",
+                "alici",
+                "elaqe",
+                "qutu",
+                "say",
+                "ceki",
+                "yuklenen",
+                "kub",
+                "qiymet",
+                "hesab",
+                "total",
+                "odenen",
+                "qaliq",
+                "elave_ceki",
+                "tarif",
+                "elave_qiymet",
+                "extra",
+                "extra_fee",
+                "aciqlama",
+                "tarix",
+              ];
+
+              const columnTitles = {
+                konteyner_nomresi: "Konteyner Nömrəsi",
+                container_name: "Konteyner Adı",
+                fis: "Fiş",
+                kod: "Kod",
+                gonderen: "Göndərən",
+                alici: "Alıcı",
+                elaqe: "Əlaqə",
+                qutu: "Qutu",
+                say: "Say",
+                ceki: "Çəki",
+                yuklenen: "Yüklənən",
+                kub: "Kub",
+                qiymet: "Qiymət",
+                hesab: "Hesab",
+                total: "Cəmi",
+                odenen: "Ödənən",
+                qaliq: "Qalıq",
+                elave_ceki: "Əlavə Çəki",
+                tarif: "Tarif",
+                elave_qiymet: "Əlavə Qiymət",
+                extra: "Əlavə",
+                extra_fee: "Extra Fee",
+                aciqlama: "Açıqlama",
+                tarix: "Tarix",
+              };
+
+              const columns = [
+                {
+                  title: "#",
+                  formatter: "rownum",
+                  hozAlign: "center",
+                  width: 60,
+                  headerSort: false,
+                },
+                { title: "ID", field: "id", headerSort: false },
+                {
+                  title: "Konteyner nömrəsi",
+                  field: "konteyner_nomresi",
+                  editor: "list",
+                  editorParams: function (cell) {
+                    return {
+                      autocomplete: true,
+                      values: containerList.map((item) => ({
+                        label: `${item.number} | ${item.name}`,
+                        value: item.number,
+                      })),
+                      placeholder: "Konteyner yaz...",
+                      freetext: false,
+                      allowEmpty: true,
+                      showListOnEmpty: true,
+                    };
+                  },
+                  headerFilter: "input",
+                  headerSort: false,
+                  cellEdited: function (cell) {
+                    const selectedNumber = cell.getValue();
+                    const found = containerList.find(
+                      (item) => item.number === selectedNumber
+                    );
+                    if (found) {
+                      cell.getRow().update({ container_name: found.name });
+                    }
+                    updateStats();
+                  },
+                },
+
+                ...fields
+                  .filter((field) => field !== "konteyner_nomresi")
+                  .map((field) => {
+                    const col = {
+                      title: columnTitles[field] || field,
+                      field,
+                      minWidth: 80,
+                      editor:
+                        field === "alici" || field === "hesab"
+                          ? "select"
+                          : "input",
+                      editorParams:
+                        field === "alici"
+                          ? {
+                              values: owners.map(
+                                (o) =>
+                                  `${o.customer_code} - ${o.customer_name}`
+                              ),
+                              autocomplete: true,
+                            }
+                          : field === "hesab"
+                          ? { values: ["xususi", "kub", "ceki"] }
+                          : undefined,
+
+                      headerClick: createPopupFilter(field),
+                      headerFilter: "input",
+                      headerFilterPlaceholder: "Axtar",
+                      headerFilterLiveFilter: true,
+                      movableColumns: true,
+                      headerSort: false,
+                      bottomCalc: ["total", "odenen", "qaliq"].includes(
+                        field
+                      )
+                        ? "sum"
+                        : undefined,
+                      bottomCalcFormatter: [
+                        "total",
+                        "odenen",
+                        "qaliq",
+                      ].includes(field)
+                        ? "money"
+                        : undefined,
+                      cellEdited: function (cell) {
+                        const oldVal = cell.getOldValue();
+                        const newVal = cell.getValue();
+                        const el = cell.getElement();
+                        el.innerHTML += ` <span style="color:red;cursor:pointer" onclick="this.parentElement.innerText='${oldVal}'">↩</span>`;
+
+                        const field = cell.getColumn().getField();
+                        const row = cell.getRow();
+                        const val = (newVal || "")
+                          .toString()
+                          .trim();
+                        const rowData = row.getData();
+                        const rowEl = row.getElement();
+                        rowEl.style.backgroundColor = "#6366f1";
+
+                        // Dəyişikliyi izlə
+                        trackRowChanges(row, field, oldVal, newVal);
+
+                        if (["alici", "gonderen"].includes(field)) {
+                          const raw = (val || "").toString().trim();
+
+                          // Daxil edilən dəyərdən kodu çıxart: "CODE - NAME" / yalnız "CODE" / yalnız "NAME"
+                          let code = null,
+                            name = null;
+
+                          const m = raw.match(/^([^-\s]+)\s*-\s*(.+)$/); // "CODE - NAME"
+                          if (m) {
+                            code = m[1];
+                            name = m[2];
+                          } else if (/^[A-Za-z]\d{3,}$/i.test(raw)) {
+                            // təkcə "CODE"
+                            code = raw;
+                          } else {
+                            // istifadəçi yalnız adı yazıbsa — ADAN kodu tap
+                            const byName = owners.find(
+                              (o) =>
+                                normName(o.customer_name) === normName(raw)
+                            );
+                            if (byName) {
+                              code = byName.customer_code;
+                              name = byName.customer_name;
+                            }
+                          }
+
+                          const owner = code
+                            ? ownersByCode.get(normCode(code))
+                            : null;
+                          if (owner) {
+                            // Standart görünüş: "CODE - NAME"
+                            const display = `${owner.customer_name}`;
+                            if (field === "alici") {
+                              row.update({ alici: display });
+                            } else {
+                              row.update({ gonderen: display });
+                            }
+                            row.update({
+                              kod: owner.customer_code,
+                              elaqe: owner.customer_number,
+                            });
+                          } else {
+                            // tapılmadısa, kod/telefonu boşalt (istəmirsənsə bu hissəni sil)
+                            row.update({ kod: "", elaqe: "" });
+                          }
+                        }
+                        if (field === "elave_qiymet") {
+                          const yeni_elave_qiymet =
+                            parseFloat(val.replace(",", ".")) || 0;
+                          const kohne_elave_qiymet =
+                            parseFloat(
+                              oldVal?.toString().replace(",", ".")
+                            ) || 0;
+                          const main_total = parseFloat(rowData.total) || 0;
+                          // Округляем итоговую цену вверх
+                          const yeni_total = roundUpPrice(
+                            main_total -
+                            kohne_elave_qiymet +
+                            yeni_elave_qiymet
+                          );
+                          row.update({ total: yeni_total });
+                        }
+
+                        if (["elave_ceki", "tarif"].includes(field)) {
+                          const yeni_elave_ceki =
+                            parseFloat(
+                              rowData.elave_ceki
+                                ?.toString()
+                                .replace(",", ".")
+                            ) || 0;
+                          const yeni_tarif =
+                            parseFloat(
+                              rowData.tarif?.toString().replace(",", ".")
+                            ) || 0;
+                          // Округляем дополнительную цену вверх
+                          const yeni_elave_total_qiymet = roundUpPrice(
+                            yeni_elave_ceki * yeni_tarif
+                          );
+
+                          const kohne_elave_ceki = parseFloat(oldVal) || 0;
+                          const otherField =
+                            field === "elave_ceki" ? "tarif" : "elave_ceki";
+                          const otherValue =
+                            parseFloat(
+                              row
+                                .getCell(otherField)
+                                ?.getValue()
+                                ?.toString()
+                                .replace(",", ".")
+                            ) || 0;
+                          const kohne_elave_total_qiymet = parseFloat(
+                            (kohne_elave_ceki * otherValue).toFixed(2)
+                          );
+
+                          const main_total = parseFloat(rowData.total) || 0;
+                          // Округляем итоговую цену вверх
+                          const yeni_total = roundUpPrice(
+                            main_total -
+                            kohne_elave_total_qiymet +
+                            yeni_elave_total_qiymet
+                          );
+
+                          row.update({
+                            elave_qiymet: yeni_elave_total_qiymet,
+                            total: yeni_total,
+                          });
+
+                          // 🔹 Burada hüceyrəyə qısa format tətbiq et
+                          const newVal = Number(
+                            row.getCell(field).getValue()
+                          );
+                          row
+                            .getCell(field)
+                            .setValue(
+                              !newVal
+                                ? "0"
+                                : Number.isInteger(newVal)
+                                ? String(newVal)
+                                : newVal.toFixed(1)
+                            );
+                        }
+
+                        if (["total", "odenen", "qaliq"].includes(field)) {
+                          const total = parseFloat(rowData.total) || 0;
+                          const odenen = parseFloat(rowData.odenen) || 0;
+                          // Округляем остаток вверх
+                          const yeni_qaliq = roundUpPrice(total - odenen);
+                          row.update({ qaliq: yeni_qaliq });
+                        }
+
+                        if (field === "hesab") {
+                          const hesab = val.toLowerCase();
+                          const qiymet =
+                            parseFloat(
+                              rowData.qiymet?.toString().replace(",", ".")
+                            ) || 0;
+                          let source = 0;
+                          if (hesab === "kub") {
+                            source = parseFloat(rowData.kub) || 0;
+                          } else if (hesab === "ceki") {
+                            source = parseFloat(rowData.ceki) || 0;
+                          } else {
+                            return;
+                          }
+                          // Округляем цену вверх при расчете
+                          const base_total = roundUpPrice(source * qiymet);
+                          const extra_fee = parseFloat(rowData.extra_fee) || 0;
+                          const yeni_total = roundUpPrice(base_total + extra_fee);
+                          const odenen = parseFloat(rowData.odenen) || 0;
+                          const yeni_qaliq = roundUpPrice(yeni_total - odenen);
+                          
+                          row.update({ 
+                            total: yeni_total,
+                            qaliq: yeni_qaliq
+                          });
+                        }
+
+                        // Qiymət dəyişəndə: hesab + extra_fee nəzərə alınsın
+                        if (field === "qiymet") {
+                          const hesab = (rowData.hesab || "").toLowerCase();
+                          const qiymet = parseFloat(val) || 0;
+                          let source = 0;
+                          if (hesab === "kub") {
+                            source = parseFloat(rowData.kub) || 0;
+                          } else if (hesab === "ceki") {
+                            source = parseFloat(rowData.ceki) || 0;
+                          } else {
+                            // xüsusi hesabda qiymət birbaşa təsir etməyə bilər
+                            // bu halda sadəcə total-a toxunmuruq
+                            return;
+                          }
+                          const base_total = roundUpPrice(source * qiymet);
+                          const extra_fee = parseFloat(rowData.extra_fee) || 0;
+                          const yeni_total = roundUpPrice(base_total + extra_fee);
+                          const odenen = parseFloat(rowData.odenen) || 0;
+                          const yeni_qaliq = roundUpPrice(yeni_total - odenen);
+                          row.update({ total: yeni_total, qaliq: yeni_qaliq });
+                        }
+
+                        // Обработка extra_fee - влияет на общую сумму и остаток
+                        if (field === "extra_fee") {
+                          const yeni_extra_fee = parseFloat(val) || 0;
+                          const kohne_extra_fee = parseFloat(oldVal) || 0;
+                          const main_total = parseFloat(rowData.total) || 0;
+                          
+                          // Обновляем общую сумму: старая сумма - старый extra_fee + новый extra_fee
+                          const yeni_total = roundUpPrice(main_total - kohne_extra_fee + yeni_extra_fee);
+                          const odenen = parseFloat(rowData.odenen) || 0;
+                          const yeni_qaliq = roundUpPrice(yeni_total - odenen);
+                          
+                          row.update({ 
+                            total: yeni_total,
+                            qaliq: yeni_qaliq
+                          });
+                        }
+                        function applyRowFormatting(row) {
+                          const data = row.getData();
+                          const el = row.getElement();
+                          el.style.backgroundColor = "";
+
+                          if (data.qaliq < 0) {
+                            el.style.backgroundColor = "#ffe5e5";
+                          } else if (data.qaliq > 1000) {
+                            el.style.backgroundColor = "#e5ffe5";
+                          } else if (data.qaliq === 0) {
+                            el.style.backgroundColor = "#f0f0f0";
+                          }
+                        }
+
+                        applyRowFormatting(row);
+                      },
+                    };
+
+                    if (
+                      [
+                        "elave_ceki",
+                        "tarif",
+                        "elave_ceki_tarifi",
+                        "elave_ceki_total_qiymet",
+                      ].includes(field)
+                    ) {
+                      col.formatter = function (cell) {
+                        const val = Number(cell.getValue());
+                        if (!val) return "0.00";
+                        return parseFloat(val.toFixed(2));
+                      };
+                    } else if (
+                      [
+                        "qiymet",
+                        "total_qiymet",
+                      ].includes(field)
+                    ) {
+                      col.formatter = function (cell) {
+                        const val = Number(cell.getValue());
+                        if (!val) return "0";
+                        return parseFloat(val.toString());
+                      };
+                    } else if (field === "extra_fee") {
+                      // Показывать только целые числа
+                      col.formatter = function (cell) {
+                        const val = Number(cell.getValue());
+                        if (!val) return "0";
+                        return String(Math.trunc(val));
+                      };
+                      // Редактор только целые числа
+                      col.editor = "number";
+                      col.editorParams = { step: 1, min: 0 };
+                      // Приводим к целому при загрузке и редактировании
+                      col.mutator = function (value) {
+                        return Math.trunc(Number(value) || 0);
+                      };
+                      col.mutatorEdit = function (value) {
+                        return Math.trunc(Number(value) || 0);
+                      };
+                    }
+
+                    return col;
+                  }),
+              ];
+
+              tableInstance = new Tabulator("#product-table", {
+                height: "700px",
+                autoResize: true,
+                data: data,
+                columnHeaderMenu: true,
+                layout: "fitDataFill",
+                virtualDom: true,
+                placeholder: "🔍 Heç bir data tapılmadı.",
+                columns: columns,
+                columnDefaults: { headerSort: false },
+                frozenRows: 0,
+                movableColumns: true,
+                columnHeaderVertAlign: "bottom",
+                columnHeaderSortMulti: false,
+
+                rowFormatter: function (row) {
+                  const data = row.getData();
+                  const el = row.getElement();
+                  el.style.backgroundColor = "";
+
+                  if (data.qaliq < 0) {
+                    el.style.backgroundColor = "#ffe5e5";
+                  } else if (data.qaliq > 1000) {
+                    el.style.backgroundColor = "#e5ffe5";
+                  } else if (data.qaliq === 0) {
+                    el.style.backgroundColor = "#f0f0f0";
+                  }
+                },
+              });
+            }
+
+            // Əsas funksiyanı burda çağır:
+            async function init() {
+              await fetchOwnerCodes();
+              fetch(`${API}/get-products`)
+                .then((res) => res.json())
+                .then((response) => {
+                  const products = response.products || [];
+                  if (!products.length) {
+                    // Data yoxdursa, boş sətir ilə cədvəl yarat
+                    const emptyData = [getEmptyRowData()];
+                    originalData = emptyData;
+                    createTable(emptyData);
+                    return;
+                  }
+
+                  const data = products.map((product) => ({
+                    id: product.id || "",
+                    konteyner_nomresi: product.konteyner_nomresi || "",
+                    container_name: product.container_name || "",
+                    fis: product.fis || "",
+                    kod: product.kod || "",
+                    gonderen: product.gonderen || "",
+                    alici: product.alici || "",
+                    elaqe: product.elaqe || "",
+                    qutu: product.total_ctn || "",
+                    say: product.sayi || "",
+                    ceki: round(product.umumi_ceki),
+                    yuklenen: round(product.umumi_yuklenen),
+                    kub: round(product.total_kub),
+                    qiymet: round(product.qiymet),
+                    hesab: product.hesablanma_usulu || "",
+                    total: roundUpPrice(fixed(product.total_qiymet)),
+                    odenen: roundUpPrice(fixed(product.odenen)),
+                    qaliq: roundUpPrice(fixed(product.total_qiymet) - fixed(product.odenen)),
+                    elave_ceki: product.elave_ceki ? parseFloat(product.elave_ceki).toFixed(2) : "0.00",
+                    tarif: product.elave_ceki_tarifi ? parseFloat(product.elave_ceki_tarifi).toFixed(2) : "0.00",
+                    elave_qiymet: product.elave_ceki_total_qiymet ? parseFloat(product.elave_ceki_total_qiymet).toFixed(2) : "0.00",
+                    extra: product.extra || "",
+                    extra_fee: product.extra_fee || 0,
+                    aciqlama: product.mehsul_aciqlamasi || "",
+                    tarix: (
+                      product.yaradilma_tarixi || new Date().toISOString()
+                    ).split("T")[0],
+                  }));
+                  originalData = data;
+                  storeOriginalData(data); // Orijinal məlumatları saxla
+                  createTable(data);
+                  
+                  // Обновляем статистику сразу после создания таблицы
+                  setTimeout(() => {
+                    updateStats();
+                  }, 500);
+                })
+                .catch((err) => {
+                  console.error("❌ API Error:", err);
+                  document.getElementById("message").innerText =
+                    "❌ API bağlantısı zamanı xəta baş verdi.";
+                });
+            }
+
+            init();
+          </script>
+          <script>
+            function applyFilterForm() {
+              const kod = document
+                .getElementById("filter_kod")
+                .value.trim()
+                .toLowerCase();
+              const alici = document
+                .getElementById("filter_alici")
+                .value.trim()
+                .toLowerCase();
+              const gonderen = document
+                .getElementById("filter_gonderen")
+                .value.trim()
+                .toLowerCase();
+              const employee = document
+                .getElementById("filter_employee")
+                .value.trim()
+                .toLowerCase();
+              const elaqe = document
+                .getElementById("filter_elaqe")
+                .value.trim()
+                .toLowerCase();
+              const aciqlama = document
+                .getElementById("filter_mehsul_aciqlamasi")
+                .value.trim()
+                .toLowerCase();
+              const konteyner = document
+                .getElementById("filter_konteyner")
+                .value.trim()
+                .toLowerCase();
+              const konteynerAd = document
+                .getElementById("filter_container_name")
+                .value.trim()
+                .toLowerCase();
+
+              const rawStart = document.getElementById("filter_start").value;
+              const rawEnd = document.getElementById("filter_end").value;
+
+              const minQiymet =
+                parseFloat(
+                  document.getElementById("filter_min_total_qiymet").value
+                ) || 0;
+              const maxQiymet =
+                parseFloat(
+                  document.getElementById("filter_max_total_qiymet").value
+                ) || Infinity;
+              const minOdenen =
+                parseFloat(
+                  document.getElementById("filter_min_odenen").value
+                ) || 0;
+              const maxOdenen =
+                parseFloat(
+                  document.getElementById("filter_max_odenen").value
+                ) || Infinity;
+
+              const startDate = rawStart
+                ? new Date(rawStart + "T00:00:00")
+                : null;
+              const endDate = rawEnd ? new Date(rawEnd + "T23:59:59") : null;
+
+              const maxVisibleCount =
+                parseInt(document.getElementById("filter_limit_sayi").value) ||
+                Infinity;
+
+              const allRows = originalData; // bütün data
+
+              const filtered = allRows.filter((data) => {
+                if (kod && !data.kod?.toLowerCase().includes(kod)) return false;
+                if (alici && !data.alici?.toLowerCase().includes(alici))
+                  return false;
+                if (
+                  gonderen &&
+                  !data.gonderen?.toLowerCase().includes(gonderen)
+                )
+                  return false;
+                if (employee && !data.fis?.toLowerCase().includes(employee))
+                  return false;
+                if (elaqe && !data.elaqe?.toLowerCase().includes(elaqe))
+                  return false;
+                if (
+                  aciqlama &&
+                  !data.aciqlama?.toLowerCase().includes(aciqlama)
+                )
+                  return false;
+                if (
+                  konteyner &&
+                  !data.konteyner_nomresi?.toLowerCase().includes(konteyner)
+                )
+                  return false;
+                if (
+                  konteynerAd &&
+                  !data.container_name?.toLowerCase().includes(konteynerAd)
+                )
+                  return false;
+
+                const total = parseFloat(data.total) || 0;
+                const odenen = parseFloat(data.odenen) || 0;
+                if (total < minQiymet || total > maxQiymet) return false;
+                if (odenen < minOdenen || odenen > maxOdenen) return false;
+
+                if (startDate || endDate) {
+                  const cellDate = new Date(data.tarix + "T00:00:00");
+                  if (startDate && cellDate < startDate) return false;
+                  if (endDate && cellDate > endDate) return false;
+                }
+
+                return true;
+              });
+
+              const limited = filtered.slice(0, maxVisibleCount);
+              tableInstance.setData(limited); // nəticəni göstər
+
+              // Обновляем статистику сразу после фильтрации
+              setTimeout(() => {
+                updateStats();
+              }, 100);
+            }
+          </script>
+
+          <script>
+            document
+              .getElementById("filterBtn")
+              .addEventListener("click", () => {
+                applyFilterForm();
+              });
+            async function resetFilters() {
+              document.getElementById("filterForm").reset();
+              tableInstance.clearFilter();
+
+              await init(); // cədvəl yenidən qurulsun
+              // Статистика уже обновится в функции init()
+            }
+          </script>
+        </div>
+      </main>
+    </div>
+
+    <script src="../assets/js/access.js"></script>
+    <script type="module">
+      import { applyAccessControl } from "../assets/js/accessControl.js";
+
+      await applyAccessControl(); // 🧠 DİQQƏT: await ilə yüklənməni gözlədirik
+    </script>
+
+    <!-- External Libraries -->
+    <script
+      src="https://kit.fontawesome.com/9aaaecc4d1.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="../assets/links/filesSaver.js"></script>
+    <!-- <script src="../assets/links/handsontable.full.min.js"></script> -->
+    <script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Toastr -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+    <script src="../assets/js/toastr-config.js"></script>
+    <script defer>
+      document
+        .getElementById("kontayner_elave_et")
+        .addEventListener("click", async () => {
+          console.log("ok");
+
+          try {
+            // Получаем порт из localStorage или используем значение по умолчанию
+            const currentPort = localStorage.getItem("appPort") || "2540";
+            const response = await fetch(
+              `http://72.60.37.53:${currentPort}/add-container-short`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({}), // əgər data göndərmək lazımdırsa, bura yaz
+              }
+            );
+
+            if (response.ok) {
+              // uğurla əlavə olundu → səhifəni yenilə
+              showSuccess("Yeni konteyner əlavə edildi!");
+              setTimeout(() => {
+                location.reload();
+              }, 1500);
+            } else {
+              const errorData = await response.json();
+              showError("Server xətası: " + (errorData.error || response.status));
+            }
+          } catch (err) {
+            showError("Serverə qoşulmaq mümkün olmadı: " + err.message);
+            console.error("Error details:", err);
+          }
+        });
+    </script>
+    <style>
+      #kontayner_elave_et {
+        background-color: #4caf50; /* yaşıl */
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        margin: 10px 0;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+      }
+
+      #kontayner_elave_et:hover {
+        background-color: #45a049;
+      }
+
+      #kontayner_elave_et:active {
+        background-color: #3e8e41;
+      }
+    </style>
+  </body>
+</html>

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page 1</title>
+    <link rel="stylesheet" href="../assets/css/reset.css" />
+    <link
+      rel="stylesheet"
+      href="../node_modules/spectre.css/dist/spectre.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Toastr -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+    <script src="../assets/js/toastr-config.js"></script>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+    <style>
+      .custom-modal {
+        display: none;
+        position: fixed;
+        z-index: 10000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.5);
+      }
+
+      .custom-modal-content {
+        background-color: #fff;
+        margin: 10% auto;
+        padding: 20px;
+        border-radius: 8px;
+        width: 400px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .custom-close {
+        float: right;
+        font-size: 24px;
+        cursor: pointer;
+        color: #888;
+      }
+
+      .custom-close:hover {
+        color: #f44336;
+      }
+
+      .user_producs_table {
+        overflow-x: auto;
+        max-width: 100%;
+      }
+
+      .customer-filter-panel {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #fafbfc;
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin-bottom: 10px;
+        box-shadow: 0 1px 8px rgba(44, 62, 80, 0.06);
+      }
+
+      .customer-filter-panel input[type="number"],
+      .customer-filter-panel input[type="date"] {
+        padding: 4px 8px;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+        font-size: 14px;
+      }
+
+      .customer-filter-panel .btn.filter-btn {
+        background: #eef2ff;
+        color: #4f46e5;
+        border: 1px solid #c7d2fe;
+        margin-left: 8px;
+        transition: background 0.2s, color 0.2s;
+      }
+
+      .customer-filter-panel .btn.filter-btn:hover {
+        background: #4f46e5;
+        color: #fff;
+      }
+    </style>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+  </head>
+
+  <body>
+    <div class="container">
+      <nav class="sidebar" id="sidebarComponent"></nav>
+      <script>
+        // Sidebar yüklə
+        fetch("./sidebar.html")
+          .then((res) => res.text())
+          .then((html) => {
+            document.getElementById("sidebarComponent").innerHTML = html;
+          })
+          .catch((err) => console.error("❌ Sidebar yüklənmədi:", err));
+      </script>
+      <!-- Modal -->
+      <div id="debtModal" class="custom-modal">
+        <div class="custom-modal-content">
+          <span id="closeModal" class="custom-close">&times;</span>
+          <h3>Müştəri seç</h3>
+          <select
+            id="customerSelect"
+            style="width: 100%; padding: 8px; margin: 10px 0"
+          ></select>
+
+          <button
+            id="exportBtn"
+            style="display: none; margin-top: 10px"
+            class="btn"
+          >
+            📥 Çıxart
+          </button>
+        </div>
+      </div>
+
+      <main class="content">
+        <div
+          class="head_content"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <div class="text_content">
+            <h1>Expess anbarı məhsullar</h1>
+            <p>Anbar idarə etmə sisteminə xoş gəlmisiz 👋</p>
+          </div>
+          <div class="button_group">
+            <button class="port_button" data-port="2540">Guanzhou</button>
+            <button class="port_button" data-port="2530">Yiwu</button>
+<button class="port_button" data-port="2550">Dubai</button>
+            <button class="port_button" data-port="2520">Türkiyə</button>
+          </div>
+        </div>
+
+        <style>
+          .button_group {
+            display: flex;
+            gap: 10px;
+          }
+
+          .port_button {
+            padding: 8px 16px;
+            font-size: 16px;
+            background-color: white;
+            color: black;
+            border: 2px solid #4caf50;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+          }
+
+          .port_button.active {
+            background-color: #4caf50;
+            color: white;
+          }
+        </style>
+
+        <script>
+          // Yalnız appPort localStorage-da yoxdursa, default 2540 olaraq təyin et
+          if (!localStorage.getItem("appPort")) {
+            localStorage.setItem("appPort", "2540");
+          }
+        </script>
+        <div class="head_buttons_all customer_buttons">
+          <!-- <button id="openDebtModal" class="btn" style="display: none !important">
+            📄 Borc Siyahısı
+          </button>
+
+          <button class="btn create_new_row" id="addNewRow" style="display: none !important">
+            <i class="fas fa-plus-circle"></i> Yeni sətr yarat
+          </button> -->
+          <!-- <button
+            id="showAllBtn"
+            class="btn btn-primary"
+            style="
+              margin: 10px 0;
+              background-color: #c5c5c5;
+              border: none;
+              padding: 10px 20px;
+              font-size: 16px;
+              border-radius: 8px;
+              color: white;
+              cursor: pointer;
+            "
+          >
+            Hamısını göstər
+          </button> -->
+        </div>
+
+        <!-- <a class="btn btn-primary" href="#modal-id">Open Modal</a> -->
+        <div class="dashboard_customer_table">
+          <div
+            style="
+              background-color: white;
+              padding: 24px;
+              border-radius: 16px;
+              box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+              max-width: 1400px;
+              margin: auto;
+            "
+          >
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                gap: 16px;
+              "
+            >
+              <input
+                id="filterEvrakNo"
+                placeholder="Evrak №"
+                style="padding: 8px; border: 1px solid #ccc; border-radius: 6px"
+              />
+              <input
+                id="filterCustomerCode"
+                placeholder="Müştəri Kodu"
+                style="padding: 8px; border: 1px solid #ccc; border-radius: 6px"
+              />
+              <input
+                id="filterOperator"
+                placeholder="Əməliyyatı edən"
+                style="padding: 8px; border: 1px solid #ccc; border-radius: 6px"
+              />
+              <input
+                id="filterStartDate"
+                type="date"
+                placeholder="Başlangıç Tarix"
+                style="padding: 8px; border: 1px solid #ccc; border-radius: 6px"
+              />
+              <input
+                id="filterEndDate"
+                type="date"
+                placeholder="Bitmə Tarix"
+                style="padding: 8px; border: 1px solid #ccc; border-radius: 6px"
+              />
+              <input
+                id="filterMinAmount"
+                type="number"
+                placeholder="Min Məbləğ"
+                style="padding: 8px; border: 1px solid #ccc; border-radius: 6px"
+              />
+              <input
+                id="filterMaxAmount"
+                type="number"
+                placeholder="Max Məbləğ"
+                style="padding: 8px; border: 1px solid #ccc; border-radius: 6px"
+              />
+              <input
+                id="filterKassaAdi"
+                placeholder="Kassa Adı"
+                style="padding: 8px; border: 1px solid #ccc; border-radius: 6px"
+              />
+              <input
+                id="filterQeyd"
+                placeholder="Qeyd"
+                style="padding: 8px; border: 1px solid #ccc; border-radius: 6px"
+              />
+              <input
+                id="filterGrup"
+                placeholder="Qrup"
+                style="padding: 8px; border: 1px solid #ccc; border-radius: 6px"
+              />
+              <input
+                id="filterDovizNovu"
+                placeholder="Döviz Növü"
+                style="padding: 8px; border: 1px solid #ccc; border-radius: 6px"
+              />
+              <input
+                id="filterProductKod"
+                placeholder="Product Kod"
+                style="padding: 8px; border: 1px solid #ccc; border-radius: 6px"
+              />
+              <input
+                id="filterKonteyner"
+                placeholder="Konteyner"
+                style="padding: 8px; border: 1px solid #ccc; border-radius: 6px"
+              />
+              <input
+                id="limitKassa"
+                placeholder="Limit"
+                value="100"
+                style="padding: 8px; border: 1px solid #ccc; border-radius: 6px"
+              />
+            </div>
+            <div style="margin-top: 16px; text-align: right">
+              <button
+                id="applyFiltersBtn"
+                style="
+                  padding: 8px 16px;
+                  border-radius: 6px;
+                  border: none;
+                  background: #4f46e5;
+                  color: white;
+                "
+              >
+                Filtrlə
+              </button>
+              <button
+                id="resetFiltersBtn"
+                style="
+                  padding: 8px 16px;
+                  border-radius: 6px;
+                  border: none;
+                  background: #e5e7eb;
+                  color: #111827;
+                "
+              >
+                Sıfırla
+              </button>
+            </div>
+          </div>
+        </div>
+        <style>
+          .all_statistics {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+          }
+          .stat-card {
+            padding: 12px 18px;
+            background: #f1f1f1;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            font-size: 16px;
+          }
+        </style>
+
+        <div class="all_statistics"></div>
+        <h4 class="joined_kassa_payments_header">
+          Kassa və Məhsul Ödənişləri Birləşik Cədvəl
+        </h4>
+        <style>
+          .joined_kassa_payments_header {
+            padding: 40px 0 0;
+          }
+          .table_buttons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 20px 0 30px;
+          }
+        </style>
+        <div class="table_buttons">
+          <button
+            id="exportKassaPaymentsBtn"
+            class="btn btn-outline-success"
+            style="margin-left: 10px"
+          >
+            Excele çevir
+          </button>
+          <button
+            id="saveKassaPaymentsBtn"
+            class="btn btn-success"
+            style="margin: 0 0 0 0"
+          >
+            Yadda saxla
+          </button>
+        </div>
+
+        <div class="joined_kassa_payments_table"></div>
+        <div
+          id="spinner"
+          style="display: none; text-align: center; margin: 20px"
+        >
+          <div class="lds-dual-ring"></div>
+        </div>
+        <style>
+          #spinner {
+            display: none; /* Başlanğıcda gizlidir */
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+          }
+
+          .lds-dual-ring {
+            display: inline-block;
+            width: 80px;
+            height: 80px;
+          }
+
+          .lds-dual-ring:after {
+            content: " ";
+            display: block;
+            width: 64px;
+            height: 64px;
+            margin: 8px;
+            border-radius: 50%;
+            border: 6px solid #2196f3;
+            border-color: #2196f3 transparent #2196f3 transparent;
+            animation: lds-dual-ring 1.2s linear infinite;
+          }
+
+          @keyframes lds-dual-ring {
+            0% {
+              transform: rotate(0deg);
+            }
+            100% {
+              transform: rotate(360deg);
+            }
+          }
+          button {
+            cursor: pointer;
+          }
+        </style>
+      </main>
+    </div>
+    <script
+      src="https://kit.fontawesome.com/9aaaecc4d1.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="../assets/js/access.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/kassa-emeliyyat.js"></script>
+  </body>
+</html>

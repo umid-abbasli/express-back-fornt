@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="az">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Məhsul Xərcləri</title>
+
+    <link rel="stylesheet" href="../assets/css/reset.css" />
+    <link
+      rel="stylesheet"
+      href="../node_modules/spectre.css/dist/spectre.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/excel-style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
+    <!-- Toastr -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+    <script src="../assets/js/toastr-config.js"></script>
+    <script src="../assets/js/access.js"></script>
+    <script type="module">
+      import { applyAccessControl } from "../assets/js/accessControl.js";
+
+      await applyAccessControl(); // 🧠 DİQQƏT: await ilə yüklənməni gözlədirik
+    </script>
+    <style>
+      button {
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <nav class="sidebar" id="sidebarComponent"></nav>
+      <script>
+        // Sidebar yüklə
+        fetch("./sidebar.html")
+          .then((res) => res.text())
+          .then((html) => {
+            document.getElementById("sidebarComponent").innerHTML = html;
+          })
+          .catch((err) => console.error("❌ Sidebar yüklənmədi:", err));
+      </script>
+      <main class="content">
+        <div
+          class="head_content"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <div class="text_content">
+            <h1>Məhsul Xərcləri</h1>
+            <p>Anbar xərcləri idarəetmə sistemi 👋</p>
+          </div>
+          <div class="button_group">
+            <button class="port_button" data-port="2540">Guanzhou</button>
+            <button class="port_button" data-port="2530">Yiwu</button>
+            <button class="port_button" data-port="2550">Dubai</button>
+            <button class="port_button" data-port="2520">Türkiyə</button>
+          </div>
+        </div>
+        <style>
+          .button_group {
+            display: flex;
+            gap: 10px;
+          }
+
+          .port_button {
+            padding: 8px 16px;
+            font-size: 16px;
+            background-color: white;
+            color: black;
+            border: 2px solid #4caf50;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+          }
+          .port_button:hover {
+            background: #4caf50;
+          }
+          .port_button.active {
+            background-color: #4caf50;
+            color: white;
+          }
+        </style>
+
+        <script>
+          // Yalnız appPort localStorage-da yoxdursa, default 2540 olaraq təyin et
+          if (!localStorage.getItem("appPort")) {
+            localStorage.setItem("appPort", "2540");
+          }
+        </script>
+        <div
+          style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap"
+        >
+          <input
+            type="text"
+            id="filter_container_number"
+            placeholder="Container No"
+            style="padding: 6px; border: 1px solid #ccc; border-radius: 4px"
+          />
+          <input
+            type="text"
+            id="filter_container_name"
+            placeholder="Container Adı"
+            style="padding: 6px; border: 1px solid #ccc; border-radius: 4px"
+          />
+          <input
+            type="date"
+            id="filter_start_date"
+            style="padding: 6px; border: 1px solid #ccc; border-radius: 4px"
+          />
+          <input
+            type="date"
+            id="filter_end_date"
+            style="padding: 6px; border: 1px solid #ccc; border-radius: 4px"
+          />
+          <input
+            type="number"
+            id="filter_min_price"
+            placeholder="Min Qiymət"
+            style="padding: 6px; border: 1px solid #ccc; border-radius: 4px"
+          />
+          <input
+            type="number"
+            id="filter_max_price"
+            placeholder="Max Qiymət"
+            style="padding: 6px; border: 1px solid #ccc; border-radius: 4px"
+          />
+          <button
+            id="filter_button"
+            style="
+              padding: 6px 12px;
+              background: #3498db;
+              color: white;
+              border: none;
+              border-radius: 4px;
+            "
+          >
+            🔍 Axtar
+          </button>
+          <button
+            id="save_expenses_btn"
+            style="
+              padding: 6px 12px;
+              background: #27ae60;
+              color: white;
+              border: none;
+              border-radius: 4px;
+            "
+          >
+            💾 Yadda Saxla
+          </button>
+        </div>
+        <h4>Xərcləri Dəyiş</h4>
+
+        <div class="head_buttons_all">
+          <button class="btn btn-green" id="save_expenses_btn">
+            💾 Xərcləri Yadda Saxla
+          </button>
+        </div>
+
+        <div class="excel_style_table" id="expenses_table">
+          <div id="expenses-table"></div>
+        </div>
+      </main>
+    </div>
+
+    <script src="../assets/js/container-expenses.js"></script>
+    <script defer>
+      document
+        .getElementById("kontayner_elave_et")
+        .addEventListener("click", async () => {
+          console.log("ok");
+
+          try {
+            // Получаем порт из localStorage или используем значение по умолчанию
+            const currentPort = localStorage.getItem("appPort") || "2540";
+            const response = await fetch(
+              `http://72.60.37.53:${currentPort}/add-container-short`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({}), // əgər data göndərmək lazımdırsa, bura yaz
+              }
+            );
+
+            if (response.ok) {
+              // uğurla əlavə olundu → səhifəni yenilə
+              showSuccess("Yeni konteyner əlavə edildi!");
+              setTimeout(() => {
+                location.reload();
+              }, 1500);
+            } else {
+              const errorData = await response.json();
+              showError("Server xətası: " + (errorData.error || response.status));
+            }
+          } catch (err) {
+            showError("Serverə qoşulmaq mümkün olmadı: " + err.message);
+            console.error("Error details:", err);
+          }
+        });
+    </script>
+    <style>
+      #kontayner_elave_et {
+        background-color: #4caf50; /* yaşıl */
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        margin: 10px 0;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+      }
+
+      #kontayner_elave_et:hover {
+        background-color: #45a049;
+      }
+
+      #kontayner_elave_et:active {
+        background-color: #3e8e41;
+      }
+    </style>
+  </body>
+</html>

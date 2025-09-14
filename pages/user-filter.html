@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page 1</title>
+    <link rel="stylesheet" href="../assets/css/reset.css" />
+    <link
+      rel="stylesheet"
+      href="../node_modules/spectre.css/dist/spectre.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+    <style>
+      .custom-modal {
+        display: none;
+        position: fixed;
+        z-index: 10000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.5);
+      }
+
+      .custom-modal-content {
+        background-color: #fff;
+        margin: 10% auto;
+        padding: 20px;
+        border-radius: 8px;
+        width: 400px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .custom-close {
+        float: right;
+        font-size: 24px;
+        cursor: pointer;
+        color: #888;
+      }
+
+      .custom-close:hover {
+        color: #f44336;
+      }
+
+      .user_producs_table {
+        overflow-x: auto;
+        max-width: 100%;
+      }
+
+      .customer-filter-panel {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #fafbfc;
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin-bottom: 10px;
+        box-shadow: 0 1px 8px rgba(44, 62, 80, 0.06);
+      }
+
+      .customer-filter-panel input[type="number"],
+      .customer-filter-panel input[type="date"] {
+        padding: 4px 8px;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+        font-size: 14px;
+      }
+
+      .customer-filter-panel .btn.filter-btn {
+        background: #eef2ff;
+        color: #4f46e5;
+        border: 1px solid #c7d2fe;
+        margin-left: 8px;
+        transition: background 0.2s, color 0.2s;
+      }
+
+      .customer-filter-panel .btn.filter-btn:hover {
+        background: #4f46e5;
+        color: #fff;
+      }
+    </style>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+  </head>
+
+  <body>
+    <div class="container">
+      <nav class="sidebar" id="sidebarComponent"></nav>
+      <script>
+        // Sidebar yüklə
+        fetch("./sidebar.html")
+          .then((res) => res.text())
+          .then((html) => {
+            document.getElementById("sidebarComponent").innerHTML = html;
+          })
+          .catch((err) => console.error("❌ Sidebar yüklənmədi:", err));
+      </script>
+      <!-- Modal -->
+      <div id="debtModal" class="custom-modal">
+        <div class="custom-modal-content">
+          <span id="closeModal" class="custom-close">&times;</span>
+          <h3>Müştəri seç</h3>
+          <select
+            id="customerSelect"
+            style="width: 100%; padding: 8px; margin: 10px 0"
+          ></select>
+
+          <button
+            id="exportBtn"
+            style="display: none; margin-top: 10px"
+            class="btn"
+          >
+            📥 Çıxart
+          </button>
+        </div>
+      </div>
+
+      <main class="content">
+        <div
+          class="head_content"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <div class="text_content">
+            <h1>Expess anbarı məhsullar</h1>
+            <p>Anbar idarə etmə sisteminə xoş gəlmisiz 👋</p>
+          </div>
+          <div class="button_group">
+            <button class="port_button" data-port="2541">Guanzhou</button>
+            <button class="port_button" data-port="2531">Yiwu</button>
+            <button class="port_button" data-port="2551">Dubai</button>
+            <button class="port_button" data-port="2521">Türkiyə</button>
+          </div>
+        </div>
+
+        <style>
+          .button_group {
+            display: flex;
+            gap: 10px;
+          }
+
+          .port_button {
+            padding: 8px 16px;
+            font-size: 16px;
+            background-color: white;
+            color: black;
+            border: 2px solid #4caf50;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+          }
+
+          .port_button.active {
+            background-color: #4caf50;
+            color: white;
+          }
+        </style>
+
+        <script>
+          // Yalnız appPort localStorage-da yoxdursa, default 2540 olaraq təyin et
+          if (!localStorage.getItem("appPort")) {
+            localStorage.setItem("appPort", "2540");
+          }
+        </script>
+        <h4>Müştəri əlavə et</h4>
+        <div class="head_buttons_all customer_buttons">
+          <button id="openDebtModal" class="btn" style="display: none">
+            📄 Borc Siyahısı
+          </button>
+
+          <button class="btn export-excel-btn">
+            <i class="fas fa-file-excel"></i> Excele çevir
+          </button>
+          <button class="btn create_new_row" id="addNewRow">
+            <i class="fas fa-plus-circle"></i> Yeni sətr yarat
+          </button>
+          <!-- <button
+            id="showAllBtn"
+            class="btn btn-primary"
+            style="
+              margin: 10px 0;
+              background-color: #c5c5c5;
+              border: none;
+              padding: 10px 20px;
+              font-size: 16px;
+              border-radius: 8px;
+              color: white;
+              cursor: pointer;
+            "
+          >
+            Hamısını göstər
+          </button> -->
+          <button
+            style="display: none"
+            class="btn save-data-btn save_button_acces"
+            id="save_btn_users"
+          >
+            <i class="fas fa-save"></i> Yadda saxla
+          </button>
+        </div>
+
+        <!-- <a class="btn btn-primary" href="#modal-id">Open Modal</a> -->
+        <div class="dashboard_customer_table">
+          <!-- Müştəri limiti üçün input -->
+          <div class="customer-filter-panel">
+            <input
+              id="filter_general"
+              type="text"
+              placeholder="Ümumi axtarış (General)"
+            />
+            <input id="filter_cari_kodu" type="text" placeholder="Cari Kodu" />
+            <input id="filter_istifadeci_adi" type="text" placeholder="Adı" />
+            <input
+              id="filter_istifadeci_adi_2"
+              type="text"
+              placeholder="Adı 2"
+            />
+            <input
+              id="filter_toplam_borc"
+              type="number"
+              step="any"
+              placeholder="Toplam Borc"
+            />
+            <input
+              id="filter_odenen"
+              type="number"
+              step="any"
+              placeholder="Ödənən"
+            />
+            <input
+              id="filter_qaliq"
+              type="number"
+              step="any"
+              placeholder="Qalıq"
+            />
+            <input id="filter_numayende" type="text" placeholder="Nümayəndə" />
+
+            <!-- Yaranma tarixi üçün interval filter -->
+            <input
+              id="filter_yaranma_tarixi_start"
+              type="date"
+              placeholder="Yaranma Başlangıc"
+            />
+            <input
+              id="filter_yaranma_tarixi_end"
+              type="date"
+              placeholder="Yaranma Bitmə"
+            />
+
+            <input id="filter_anbar" type="text" placeholder="Anbar" />
+            <input
+              id="filter_ozel_kodu_1"
+              type="text"
+              placeholder="Özel Kod 1"
+            />
+            <input
+              id="filter_ozel_kodu_2"
+              type="text"
+              placeholder="Özel Kod 2"
+            />
+            <input
+              id="filter_qebul_eden"
+              type="text"
+              placeholder="Qəbul Edən"
+            />
+            <input id="filter_telefon" type="text" placeholder="Telefon" />
+            <input id="filter_telefon_1" type="text" placeholder="Telefon 1" />
+            <input id="filter_telefon_2" type="text" placeholder="Telefon 2" />
+            <input
+              id="filter_ev_telefonu"
+              type="text"
+              placeholder="Ev Telefonu"
+            />
+            <input
+              id="filter_depozit"
+              type="number"
+              step="any"
+              placeholder="Depozit"
+            />
+            <input id="filter_id" type="number" placeholder="ID" />
+            <select id="filter_aktiv">
+              <option value="">Aktiv?</option>
+              <option value="1">Aktiv</option>
+              <option value="0">Passiv</option>
+            </select>
+            <input
+              id="filter_ozel_kodu_3"
+              type="text"
+              placeholder="Özel Kod 3"
+            />
+
+            <button id="applyCustomerFilterBtn" class="btn filter-btn">
+              Filtrlə
+            </button>
+            <button id="clearCustomerFilterBtn" class="btn">Sıfırla</button>
+          </div>
+
+          <style>
+            .customer-filter-panel {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 14px 0; /* Yuxarı-aşağı: 14px, sola-sağa sıfır, sütun boşluğunu gridlə edirik */
+              background: #f6f8fa;
+              border-radius: 10px;
+              border: 1.5px solid #d6dde8;
+              padding: 18px 18px 8px 18px;
+              margin-bottom: 18px;
+              /* Grid layout ilə 4 inputdan bir sonra növbəti sətrə düşəcək */
+              row-gap: 14px;
+              column-gap: 18px;
+              justify-content: flex-start;
+            }
+
+            .customer-filter-panel input,
+            .customer-filter-panel select {
+              width: 155px !important;
+              height: 38px;
+              border: 1.5px solid #c8d2e0;
+              border-radius: 6px;
+              padding: 0 12px;
+              font-size: 15px;
+              background: #fff;
+              color: #262e3a;
+              outline: none;
+              transition: border 0.18s, box-shadow 0.18s;
+              box-sizing: border-box;
+              /* Fontları düz və müasir saxlayırıq */
+              font-family: "Segoe UI", "Arial", sans-serif;
+              margin: 0;
+              /* Hamısı eyni ölçüdə və düz xətt olsun deyə */
+              display: inline-block;
+            }
+
+            .customer-filter-panel input:focus,
+            .customer-filter-panel select:focus {
+              border-color: #5d7bed;
+              box-shadow: 0 0 0 2px #e6eafd;
+              background: #fff;
+            }
+
+            .customer-filter-panel .btn {
+              background: #f2f4f8;
+              color: #27365a;
+              border: 1.5px solid #c6cee6;
+              border-radius: 6px;
+              padding: 9px 22px;
+              font-size: 15px;
+              font-weight: 500;
+              cursor: pointer;
+              margin-left: 0;
+              margin-top: 0;
+              margin-bottom: 6px;
+              outline: none;
+              transition: background 0.18s, color 0.16s, border 0.16s,
+                box-shadow 0.15s;
+              box-shadow: none;
+            }
+
+            .customer-filter-panel .btn.filter-btn {
+              background: #4f87d6;
+              color: #fff;
+              border: 1.5px solid #3971b7;
+            }
+
+            .customer-filter-panel .btn.filter-btn:hover {
+              background: #3564a8;
+              color: #fff;
+              border-color: #2c5490;
+              box-shadow: 0 2px 8px 0 rgba(45, 75, 158, 0.09);
+            }
+
+            .customer-filter-panel .btn:not(.filter-btn):hover {
+              background: #e5ebf6;
+              color: #294172;
+              border: 1.5px solid #b1c3e5;
+            }
+
+            .customer-filter-panel .btn:active {
+              background: #dde6f5;
+              color: #294172;
+            }
+
+            .customer-filter-panel .btn:focus {
+              border-color: #5d7bed;
+              box-shadow: 0 0 0 2px #e6eafd;
+            }
+            .btn-spinner {
+              display: inline-block;
+              width: 18px;
+              height: 18px;
+              border: 2.5px solid #fff;
+              border-top: 2.5px solid #4f87d6;
+              border-radius: 50%;
+              animation: btnspin 0.8s linear infinite;
+              vertical-align: middle;
+              margin-right: 4px;
+            }
+
+            @keyframes btnspin {
+              to {
+                transform: rotate(360deg);
+              }
+            }
+          </style>
+
+          <div class="user_producs_table"></div>
+        </div>
+
+        <div class="users_products">
+          <div class="user_producs_table_inner"></div>
+        </div>
+      </main>
+    </div>
+    <script
+      src="https://kit.fontawesome.com/9aaaecc4d1.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="../assets/js/access.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/user_filter.js"></script>
+  </body>
+</html>

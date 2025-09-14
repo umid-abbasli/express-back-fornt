@@ -1,0 +1,5 @@
+TRUNCATE TABLE products;
+TRUNCATE TABLE product_payments;
+TRUNCATE TABLE customers;
+TRUNCATE TABLE kassa_transactions;
+TRUNCATE TABLE containers;

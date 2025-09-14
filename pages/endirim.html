@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="az">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Endirim</title>
+    <link rel="stylesheet" href="../assets/css/reset.css" />
+    <link
+      rel="stylesheet"
+      href="../node_modules/spectre.css/dist/spectre.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/excel-style.css" />
+    <!-- Handsontable CSS və JS -->
+    <script
+      src="https://kit.fontawesome.com/9aaaecc4d1.js"
+      crossorigin="anonymous"
+    ></script>
+    <!-- Toastr -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+    <script src="../assets/js/toastr-config.js"></script>
+    <style>
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .spinner-border {
+        width: 4rem;
+        height: 4rem;
+        border: 0.4em solid #ccc;
+        border-top-color: #007bff;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+    </style>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css"
+    />
+    <style>
+      h1 {
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #1a202c;
+      }
+
+      form {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 32px;
+        max-width: 420px;
+        width: 100%;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      }
+
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: #4a5568;
+      }
+
+      select,
+      input {
+        width: 100%;
+        padding: 10px 14px;
+        font-size: 14px;
+        border: 1px solid #cbd5e0;
+        border-radius: 8px;
+        background-color: #fff;
+        color: #2d3748;
+        margin-bottom: 20px;
+        transition: border-color 0.2s ease-in-out;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: #3182ce;
+        box-shadow: 0 0 0 1px #3182ce;
+      }
+
+      button {
+        width: 100%;
+        background-color: #2b6cb0;
+        color: #fff;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+
+      button:hover {
+        background-color: #2c5282;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <nav class="sidebar">
+        <ul>
+          <li class="sidebar_logo">
+            <img src="../assets/img/KARGO-Logo-KARGOOrange.webp" alt="umud abbasli logo" />
+          </li>
+          <li>
+            <a class="nav-button" href="index.html" data-page="main">
+              <img src="../assets/icons/home_icon.png" alt="" />
+              <span>Ana səhifə</span></a
+            >
+          </li>
+          <li data-module="anbar">
+            <a class="nav-button" href="page1.html">
+              <img src="../assets/icons/warehouse.png" alt="" />
+              <span>Anbar</span>
+            </a>
+          </li>
+
+          <li data-module="user">
+            <a class="nav-button" href="page2.html">
+              <img src="../assets/icons/clients.png" alt="" />
+              <span>Müştərilər</span>
+            </a>
+          </li>
+
+          <!-- <li>
+            <a class="nav-button" href="page-expenses.html" data-page="clients">
+              <img src="../assets/icons/product.png" alt="" />
+              <span>Mehsul xərcləri</span>
+            </a>
+          </li>
+          <li>
+            <a
+              class="nav-button"
+              href="mehsul-hesabat.html"
+              data-page="clients"
+            >
+              <img src="../assets/icons/product.png" alt="" />
+              <span>Mehsul Hesabatı</span>
+            </a>
+          </li> -->
+          <li>
+            <a class="nav-button" href="kassa.html" data-page="clients">
+              <img src="../assets/icons/cash-machine.png" alt="" />
+              <span>Kassa modulu</span>
+            </a>
+          </li>
+          <!-- <li>
+          <a class="nav-button" href="page-expenses.html" data-page="clients">
+            <img src="../assets/icons/clients.png" alt="" />
+            <span>Mehsul xercleri</span>
+          </a>
+        </li> -->
+          <!-- <li>
+          <button class="nav-button" data-page="cashier">
+              <img src="../assets/icons/clients.png" alt="">
+              <span>Müştərilər</span>
+          </button>
+        </li> -->
+          <li>
+            <a class="nav-button" href="accounting.html" data-page="clients">
+              <img src="../assets/icons/accounts.png" alt="" />
+              <span>Mühasibatlıq modulu</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-button" href="endirim.html" data-page="clients">
+              <span>Endrim modulu</span>
+            </a>
+          </li>
+          <li data-module="kontainer" class="konteyner_li">
+            <button class="nav-button konterner_button" data-page="konteyner">
+              <img src="../assets/icons/container.png" alt="" />
+              <span>Konteynerlər</span>
+            </button>
+            <ul>
+              <li>
+                <button class="kontayner_elave_et" id="kontayner_elave_et">
+                  Yeni konteyner
+                </button>
+              </li>
+              <li>
+                <a href="konteyner.html"> Konteynerlərin siyahısı </a>
+              </li>
+              <li>
+                <a href="container-expen.html"> Konteynerlərin xərcləri </a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+
+      <main class="content">
+        <h1>🎯 Endirim Formu</h1>
+
+        <form id="discountForm">
+          <label for="programSelect">🧠 Proqram Seç:</label>
+          <select id="programSelect" required>
+            <option value="">-- Seçin --</option>
+          </select>
+
+          <br /><br />
+
+          <label for="amount">💸 Endirim Məbləği ($):</label>
+          <input type="number" id="amount" name="amount" required />
+
+          <br /><br />
+
+         
+
+          <button type="submit">✨ Endirimi Tətbiq Et!</button>
+        </form>
+      </main>
+    </div>
+    <script>
+      document.addEventListener("DOMContentLoaded", async () => {
+        const select = document.getElementById("programSelect");
+
+        try {
+          const res = await fetch(
+            "http://72.60.37.53:2540/get-program-titles"
+          );
+          if (!res.ok) throw new Error("Server xətası");
+
+          const titles = await res.json();
+
+          // Dropdown sıfırlama
+          select.innerHTML = '<option value="">-- Seçin --</option>';
+
+          titles.forEach((title) => {
+            const option = document.createElement("option");
+            option.value = title;
+            option.textContent = title;
+            select.appendChild(option);
+          });
+        } catch (err) {
+          console.error("🚨 Proqramlar yüklənmədi:", err);
+          showError("Proqramlar yüklənmədi: " + err.message);
+        }
+      });
+
+      document
+        .getElementById("discountForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const programName = document
+            .getElementById("programSelect")
+            .value.trim();
+          const amount = parseFloat(document.getElementById("amount").value);
+          
+
+          if (!programName || isNaN(amount)) {
+            showWarning(
+              "Zəhmət olmasa proqram və düzgün endirim məbləğini daxil edin."
+            );
+            return;
+          }
+
+          let expiresAt = null;
+          
+
+          try {
+            const res = await fetch("http://72.60.37.53:2540/discount", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                program_name: programName,
+                discount_amount: amount,
+              }),
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+              showSuccess(data.message || "Endirim uğurla tətbiq olundu!");
+              document.getElementById("discountForm").reset();
+              // Обновляем страницу после успешного POST запроса
+              setTimeout(() => {
+                location.reload();
+              }, 1500);
+            } else {
+              showError("Xəta: " + (data.error || "Naməlum problem"));
+            }
+          } catch (err) {
+            console.error("💥 Serverə qoşulmaq olmadı:", err);
+            showError("Serverə qoşulmaq mümkün olmadı: " + err.message);
+          }
+        });
+
+      // Обработчик для кнопки "Yeni konteyner"
+      document
+        .getElementById("kontayner_elave_et")
+        .addEventListener("click", async () => {
+          console.log("ok");
+
+          try {
+            // Получаем порт из localStorage или используем значение по умолчанию
+            const currentPort = localStorage.getItem("appPort") || "2540";
+            const response = await fetch(
+              `http://72.60.37.53:${currentPort}/add-container-short`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({}), // əgər data göndərmək lazımdırsa, bura yaz
+              }
+            );
+
+            if (response.ok) {
+              // uğurla əlavə olundu → səhifəni yenilə
+              showSuccess("Yeni konteyner əlavə edildi!");
+              setTimeout(() => {
+                location.reload();
+              }, 1500);
+            } else {
+              const errorData = await response.json();
+              showError("Server xətası: " + (errorData.error || response.status));
+            }
+          } catch (err) {
+            showError("Serverə qoşulmaq mümkün olmadı: " + err.message);
+            console.error("Error details:", err);
+          }
+        });
+    </script>
+  </body>
+</html>

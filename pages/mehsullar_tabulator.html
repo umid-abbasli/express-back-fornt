@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Tabulator Multi-Select Popup Filter</title>
+
+    <link
+      href="https://unpkg.com/tabulator-tables@5.5.0/dist/css/tabulator.min.css"
+      rel="stylesheet"
+    />
+    <!-- Toastr CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"
+    />
+    <!-- Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <script src="https://unpkg.com/tabulator-tables@5.5.0/dist/js/tabulator.min.js"></script>
+    <style>
+      body {
+        font-family: Arial;
+        padding: 20px;
+        background: #f8f8f8;
+      }
+      h2 {
+        margin-bottom: 10px;
+      }
+      .tabulator {
+        font-size: 13px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+      #message {
+        color: red;
+        font-weight: bold;
+        margin-top: 10px;
+      }
+      .popup-filter {
+        position: absolute;
+        background: white;
+        border: 1px solid #ccc;
+        padding: 0;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        z-index: 9999;
+        max-height: 300px;
+        overflow-y: auto;
+        width: 250px;
+        display: flex;
+        flex-direction: column;
+      }
+      .popup-filter input[type="checkbox"] {
+        margin-right: 6px;
+      }
+      .popup-filter .popup-header {
+        position: sticky;
+        top: 0;
+        background: white;
+        padding: 10px;
+        border-bottom: 1px solid #ccc;
+        z-index: 1;
+      }
+      .popup-filter .popup-body {
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .popup-filter input[type="text"] {
+        width: 100%;
+        padding: 5px;
+        box-sizing: border-box;
+      }
+      .popup-filter button {
+        margin-top: 8px;
+        width: 100%;
+        padding: 5px;
+      }
+      .tabulator-row {
+        font-size: 13px;
+        background-color: #fff;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .tabulator-row:hover {
+        background-color: #f1f5f9 !important;
+      }
+      .tabulator .tabulator-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: white;
+      }
+
+      body {
+        font-family: "Inter", "Segoe UI", Arial, sans-serif;
+        background: #f4f6fb;
+      }
+
+      h2 {
+        margin-bottom: 16px;
+        font-weight: 800;
+        font-size: 28px;
+        color: #293356;
+        letter-spacing: -1px;
+      }
+
+      button,
+      input[type="button"] {
+        background: #6366f1;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 15px;
+        padding: 8px 18px;
+        margin-right: 10px;
+        margin-bottom: 10px;
+        transition: background 0.2s;
+        box-shadow: 0 2px 8px rgba(100, 108, 255, 0.08);
+        cursor: pointer;
+      }
+      button:hover {
+        background: #4f46e5;
+      }
+
+      input[type="text"],
+      input[type="search"] {
+        border-radius: 7px;
+        border: 1px solid #e5e7eb;
+        padding: 7px 13px;
+        font-size: 15px;
+        background: #f9fafb;
+        outline: none;
+        margin-bottom: 10px;
+        margin-right: 8px;
+        transition: border 0.2s;
+      }
+      input[type="text"]:focus,
+      input[type="search"]:focus {
+        border-color: #6366f1;
+      }
+
+      .tabulator {
+        border-radius: 16px !important;
+        box-shadow: 0 6px 32px rgba(44, 62, 80, 0.09) !important;
+        border: 1px solid #ececec;
+        overflow: hidden;
+      }
+      .tabulator .tabulator-header {
+        background: #f5f7fb !important;
+        font-weight: 700;
+        font-size: 15px;
+        color: #334155;
+        border-bottom: 1px solid #e4e9f2;
+      }
+      .tabulator-col {
+        background: #f5f7fb !important;
+        padding: 12px 4px !important;
+        border-right: 1px solid #e4e9f225 !important;
+      }
+      .tabulator-row {
+        background: #fff !important;
+        border-bottom: 1px solid #e5e7eb !important;
+        font-size: 14px;
+        margin: 10px 0;
+        transition: background 0.2s;
+      }
+      .tabulator-row:nth-child(even) {
+        background: #f8fafc !important;
+      }
+      .tabulator-row:hover {
+        background: #c3d7ef !important;
+      }
+      .tabulator-cell {
+        padding: 12px 8px !important;
+      }
+      .tabulator-selected {
+        background: #e0e7ff !important;
+      }
+      .tabulator-placeholder {
+        color: #6b7280 !important;
+        font-size: 17px !important;
+      }
+
+      .popup-filter {
+        border-radius: 10px !important;
+        box-shadow: 0 8px 28px rgba(30, 41, 59, 0.13) !important;
+        border: 1px solid #ececec !important;
+      }
+      .popup-filter .popup-header {
+        background: #f3f4f6 !important;
+        border-radius: 10px 10px 0 0 !important;
+        font-weight: 600;
+      }
+      .popup-filter input[type="text"] {
+        margin-bottom: 8px;
+        border-radius: 6px;
+        border: 1px solid #e5e7eb;
+        padding: 6px 12px;
+      }
+
+      ::-webkit-scrollbar {
+        width: 9px;
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #d4d4d8;
+        border-radius: 10px;
+      }
+    </style>
+    <style>
+      #product-table {
+        max-height: 600px;
+        overflow-y: auto;
+      }
+      #globalSearch {
+        width: 100%;
+        max-width: 300px;
+        padding: 10px 14px;
+        font-size: 15px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        outline: none;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        transition: border 0.2s, box-shadow 0.2s;
+      }
+
+      #globalSearch:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+      }
+
+      .filter-container {
+        background: #fff;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 18px rgba(44, 62, 80, 0.08);
+        max-width: 100%;
+      }
+      .filter-container h2 {
+        margin-bottom: 16px;
+        font-weight: 800;
+        font-size: 24px;
+        color: #293356;
+        letter-spacing: -1px;
+      }
+      .filter-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+      .filter-grid input {
+        padding: 10px 14px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 15px;
+        background: #f9fafb;
+        outline: none;
+        flex: 1 1 220px;
+        min-width: 180px;
+        max-width: 270px;
+      }
+      .filter-grid input[type="date"] {
+        max-width: 170px;
+      }
+      .filter-btns {
+        display: flex;
+        gap: 14px;
+        margin-top: 6px;
+      }
+      .filter-btns button {
+        background: #6366f1;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 15px;
+        padding: 9px 28px;
+        transition: background 0.2s;
+        box-shadow: 0 2px 8px rgba(100, 108, 255, 0.08);
+        cursor: pointer;
+      }
+      .filter-btns button:first-child {
+        background: #edeef3;
+        color: #6366f1;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>🚚 Məhsullar Siyahısı (Popup Multi-Select Filter)</h2>
+    <button onclick="addEmptyRow()" style="margin-bottom: 10px">
+      ➕ Yeni Sətir Əlavə Et
+    </button>
+    <button onclick="exportToExcel()" style="margin-bottom: 10px">
+      📥 Excelə Yüklə (.xlsx)
+    </button>
+    <button id="save_btn">💾 Yadda Saxla</button>
+    <input id="globalSearch" placeholder="🔍 Ümumi axtarış..." />
+    <div class="filter-container">
+      <h2>Məhsul Axtarış Filtri</h2>
+      <form id="filterForm" onsubmit="return false;">
+        <div class="filter-grid">
+          <input id="filter_kod" placeholder="Müştəri kodu" />
+          <input id="filter_alici" placeholder="Alıcı" />
+          <input id="filter_gonderen" placeholder="Göndərən" />
+          <input id="filter_employee" placeholder="Əməliyyatı edən" />
+          <input id="filter_elaqe" placeholder="Əlaqə nömrəsi" />
+          <input
+            id="filter_mehsul_aciqlamasi"
+            placeholder="Məhsul açıqlaması"
+          />
+          <input id="filter_konteyner" placeholder="Konteyner nömrəsi" />
+          <input id="filter_container_name" placeholder="Konteyner Adı" />
+          <input id="filter_start" type="date" placeholder="Başlanğıc tarix" />
+          <input id="filter_end" type="date" placeholder="Son tarix" />
+          <input id="filter_min_total_qiymet" placeholder="Min Ümumi Qiymət" />
+          <input id="filter_max_total_qiymet" placeholder="Max Ümumi Qiymət" />
+          <input id="filter_min_odenen" placeholder="Min Ödənən" />
+          <input id="filter_max_odenen" placeholder="Max Ödənən" />
+          <input id="filter_limit" placeholder="Məhsul Limiti (mas. 100)" />
+        </div>
+        <div class="filter-btns">
+          <button type="button" onclick="resetFilters()">Sıfırla</button>
+          <button type="submit" id="filterBtn">Axtar</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="page-info"></div>
+    <div id="product-table"></div>
+    <div id="message"></div>
+
+    <div id="product-table"></div>
+    <div id="message"></div>
+    <!-- Tabulator JS -->
+    <script src="https://unpkg.com/tabulator-tables@5.5.0/dist/js/tabulator.min.js"></script>
+
+    <!-- SheetJS for XLSX export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+      setTimeout(() => {
+        document
+          .getElementById("globalSearch")
+          .addEventListener("input", function () {
+            if (!tableInstance) return;
+            const keyword = this.value.toLowerCase();
+            tableInstance.setFilter(
+              (data, filterParams) => {
+                return Object.values(data).some((val) =>
+                  val?.toString().toLowerCase().includes(filterParams.keyword)
+                );
+              },
+              { keyword }
+            );
+          });
+      }, 1000); // Tabulatorun tam yüklənməsini gözlə
+    </script>
+    <script>
+      const API = "http://72.60.37.53:2540";
+      let tableInstance;
+      let popupElement;
+      function exportToExcel() {
+        if (tableInstance) {
+          tableInstance.download("xlsx", "mehsullar.xlsx", {
+            sheetName: "Məhsullar",
+          });
+        }
+      }
+
+      async function sendDataToServer(data, endpoint) {
+        console.log("POST göndərilir:", data);
+
+        try {
+          const response = await fetch(`${API}/${endpoint}`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            // ✅ düzəliş burada: products: data
+            body: JSON.stringify({ products: data }),
+          });
+
+          const result = await response.json();
+          if (response.ok) {
+            toastr.success(result.message || "✅ Yadda saxlandı!");
+          } else {
+            toastr.error(result.error || "❌ Serverdə xəta baş verdi!");
+            console.error("❌ Backend cavabı:", result);
+          }
+        } catch (error) {
+          toastr.error("❌ Serverə bağlantı zamanı xəta!");
+          console.error("❌ Şəbəkə xətası:", error);
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("save_btn").onclick = async () => {
+          if (!tableInstance) return;
+          console.log("ok");
+
+          const rawData = tableInstance.getData();
+          const allRows = [];
+
+          rawData.forEach((row) => {
+            const isExistingRow = !!row.id;
+            const isAllEmpty = Object.entries(row).every(
+              ([key, val]) =>
+                key === "id" || val === "" || val === 0 || val === null
+            );
+
+            // Yeni və boş sətir atlanır
+            if (!isExistingRow && isAllEmpty) return;
+
+            // Mövcud sətir boşdursa → silmək üçün göndərilir
+            if (isExistingRow && isAllEmpty) {
+              allRows.push({
+                id: row.id,
+                konteyner_nomresi: row.konteyner_nomresi,
+                container_name: row.container_name,
+                fis: "",
+                kod: "",
+                gonderen: "",
+                alici: "",
+                elaqe: "",
+                total_ctn: 0,
+                sayi: 0,
+                umumi_ceki: 0,
+                umumi_yuklenen: 0,
+                total_kub: 0,
+                qiymet: 0,
+                hesablanma_usulu: "",
+                total_qiymet: 0,
+                odenen: 0,
+                qaliq: 0,
+                elave_ceki: 0,
+                elave_ceki_tarifi: 0,
+                elave_ceki_total_qiymet: 0,
+                extra: "",
+                avans: 0,
+                mehsul_aciqlamasi: "",
+                yaradilma_tarixi: "",
+                user_id: localStorage.getItem("user_id") || null,
+              });
+              return;
+            }
+
+            // Normal sətir → insert/update
+            allRows.push({
+              id: row.id,
+              konteyner_nomresi: row.konteyner_nomresi,
+              container_name: row.container_name,
+              fis: row.fis,
+              kod: row.kod,
+              gonderen: row.gonderen,
+              alici: row.alici,
+              elaqe: row.elaqe,
+              total_ctn: parseInt(row.qutu) || 0,
+              sayi: parseInt(row.say) || 0,
+              umumi_ceki: parseFloat(row.ceki) || 0,
+              umumi_yuklenen: parseFloat(row.yuklenen) || 0,
+              total_kub: parseFloat(row.kub) || 0,
+              qiymet: parseFloat(row.qiymet) || 0,
+              hesablanma_usulu: ["ceki", "kub", "xususi"].includes(row.hesab)
+                ? row.hesab
+                : "xususi",
+              total_qiymet: parseFloat(row.total) || 0,
+              odenen: parseFloat(row.odenen) || 0,
+              qaliq: parseFloat(row.qaliq) || 0,
+              elave_ceki: parseFloat(row.elave_ceki) || 0,
+              elave_ceki_tarifi: parseFloat(row.tarif) || 0,
+              elave_ceki_total_qiymet: parseFloat(row.elave_qiymet) || 0,
+              extra: row.extra,
+              avans: parseFloat(row.avans) || 0,
+              mehsul_aciqlamasi: row.aciqlama,
+              yaradilma_tarixi: row.tarix
+                ? row.tarix.toString().substring(0, 10)
+                : new Date().toISOString().substring(0, 10),
+              user_id: localStorage.getItem("user_id") || null,
+            });
+          });
+
+          if (allRows.length === 0) {
+            toastr.warning("⚠️ Yadda saxlanacaq heç bir sətir yoxdur!");
+            return;
+          }
+
+          console.log("Göndəriləcək allRows:", allRows);
+          await sendDataToServer(allRows, "save-products");
+        };
+      });
+
+      function getEmptyRowData() {
+        return {
+          id: "",
+          konteyner_nomresi: "",
+          container_name: "",
+          fis: "",
+          kod: "",
+          gonderen: "",
+          alici: "",
+          elaqe: "",
+          qutu: "",
+          say: "",
+          ceki: "",
+          yuklenen: "",
+          kub: "",
+          qiymet: "",
+          hesab: "",
+          total: 0,
+          odenen: 0,
+          qaliq: 0,
+          elave_ceki: "",
+          tarif: "",
+          elave_qiymet: "",
+          extra: "",
+          avans: 0,
+          aciqlama: "",
+          tarix: "",
+        };
+      }
+
+      function addEmptyRow() {
+        if (tableInstance) {
+          tableInstance.addRow(getEmptyRowData(), true);
+        }
+      }
+
+      function round(val) {
+        return val ? Math.round(parseFloat(val) * 100) / 100 : "";
+      }
+
+      function fixed(val) {
+        return val ? Number(parseFloat(val).toFixed(2)) : 0;
+      }
+
+      function debounce(fn, delay) {
+        let timeout;
+        return function (...args) {
+          clearTimeout(timeout);
+          timeout = setTimeout(() => fn.apply(this, args), delay);
+        };
+      }
+
+      function createPopupFilter(field) {
+        return function (e, column) {
+          e.stopPropagation(); // başqa click event-lərin qabağını al
+
+          // Əgər popup açıqdır və eyni sahəyə klik olunubsa, bağla
+          if (popupElement && popupElement.dataset.field === field) {
+            popupElement.remove();
+            popupElement = null;
+            return;
+          }
+
+          // Əgər popup varsa, sil
+          if (popupElement) {
+            popupElement.remove();
+            popupElement = null;
+          }
+
+          // Yeni popup yaradılır
+          popupElement = document.createElement("div");
+          popupElement.className = "popup-filter";
+          popupElement.dataset.field = field;
+
+          const allData = tableInstance.getData();
+          const allValues = [
+            ...new Set(allData.map((item) => item[field]).filter(Boolean)),
+          ];
+
+          const header = document.createElement("div");
+          header.className = "popup-header";
+
+          const searchInput = document.createElement("input");
+          searchInput.type = "text";
+          searchInput.placeholder = "Axtar...";
+          header.appendChild(searchInput);
+
+          const applyBtn = document.createElement("button");
+          applyBtn.textContent = "Filtrlə";
+          header.appendChild(applyBtn);
+
+          const body = document.createElement("div");
+          body.className = "popup-body";
+
+          function renderCheckboxList(values, selectedValues = []) {
+            body.innerHTML = "";
+            values.forEach((val) => {
+              const label = document.createElement("label");
+              label.style.display = "flex";
+              label.style.alignItems = "center";
+
+              const checkbox = document.createElement("input");
+              checkbox.type = "checkbox";
+              checkbox.value = val;
+
+              // ✅ Əgər əvvəlki seçilmişlərdədirsə — checked et
+              if (selectedValues.includes(val)) {
+                checkbox.checked = true;
+              }
+
+              label.appendChild(checkbox);
+              label.appendChild(document.createTextNode(" " + val));
+              body.appendChild(label);
+            });
+          }
+
+          const selectedValues =
+            (tableInstance.getFilters() || []).find(
+              (f) => f.field === field && f.type === "in"
+            )?.value || [];
+
+          renderCheckboxList(allValues, selectedValues);
+
+          searchInput.addEventListener(
+            "input",
+            debounce(function () {
+              const searchTerm = this.value.toLowerCase();
+              const filtered = allValues.filter((val) =>
+                String(val).toLowerCase().includes(searchTerm)
+              );
+              renderCheckboxList(filtered);
+              body.scrollTop = 0;
+            }, 250)
+          );
+
+          applyBtn.onclick = () => {
+            const selected = Array.from(
+              popupElement.querySelectorAll("input[type=checkbox]:checked")
+            ).map((cb) => cb.value);
+            tableInstance.setFilter(field, "in", selected);
+            popupElement.remove();
+            popupElement = null;
+          };
+
+          popupElement.appendChild(header);
+          popupElement.appendChild(body);
+          document.body.appendChild(popupElement);
+
+          const rect = e.target.getBoundingClientRect();
+          popupElement.style.top = rect.bottom + window.scrollY + "px";
+          popupElement.style.left = rect.left + window.scrollX + "px";
+
+          // Diqqət: click-ləri yalnız bir dəfə dinləyir
+          const listener = function (event) {
+            if (popupElement && !popupElement.contains(event.target)) {
+              popupElement.remove();
+              popupElement = null;
+              document.removeEventListener("click", listener);
+            }
+          };
+
+          setTimeout(() => {
+            document.addEventListener("click", listener);
+          }, 0);
+        };
+      }
+      let owners = [];
+
+      async function fetchOwnerCodes() {
+        const response = await fetch(`${API}/get-user-phones`);
+        const result = await response.json();
+        if (response.ok && result.customers) {
+          owners = result.customers.map((user) => ({
+            customer_code: user.customer_code,
+            customer_name: user.customer_name,
+            customer_number: user.customer_number,
+          }));
+        }
+      }
+
+      let containerList = []; // Bütün konteynerlər üçün global dəyişən
+
+      // Səhifə yüklənəndə bir dəfə fetch et
+      fetch("http://72.60.37.53:2540/container-filter-tabulator")
+        .then((res) => res.json())
+        .then((data) => {
+          containerList = data;
+          console.log("Bütün konteynerlər:", containerList);
+        });
+
+      // Əsas funksiyanı burda çağır:
+      async function init() {
+        await fetchOwnerCodes();
+        fetch(`${API}/get-products`)
+          .then((res) => res.json())
+          .then((response) => {
+            const products = response.products || [];
+            if (!products.length) {
+              document.getElementById("message").innerText =
+                "❌ Data tapılmadı. Serverdən boş cavab gəldi.";
+              return;
+            }
+
+            const data = products.map((product) => ({
+              id: product.id || "",
+              konteyner_nomresi: product.konteyner_nomresi || "",
+              container_name: product.container_name || "",
+              fis: product.fis || "",
+              kod: product.kod || "",
+              gonderen: product.gonderen || "",
+              alici: product.alici || "",
+              elaqe: product.elaqe || "",
+              qutu: product.total_ctn || "",
+              say: product.sayi || "",
+              ceki: round(product.umumi_ceki),
+              yuklenen: round(product.umumi_yuklenen),
+              kub: round(product.total_kub),
+              qiymet: round(product.qiymet),
+              hesab: product.hesablanma_usulu || "",
+              total: fixed(product.total_qiymet),
+              odenen: fixed(product.odenen),
+              qaliq: fixed(product.total_qiymet) - fixed(product.odenen),
+              elave_ceki: product.elave_ceki || "",
+              tarif: product.elave_ceki_tarifi || "",
+              elave_qiymet: product.elave_ceki_total_qiymet || "",
+              extra: product.extra || "",
+              avans: round(product.avans),
+              aciqlama: product.mehsul_aciqlamasi || "",
+              tarix: (
+                product.yaradilma_tarixi || new Date().toISOString()
+              ).split("T")[0],
+            }));
+
+            // 1. Backend field adları dəyişmir!
+            const fields = [
+              "konteyner_nomresi",
+              "container_name",
+              "fis",
+              "kod",
+              "gonderen",
+              "alici",
+              "elaqe",
+              "qutu",
+              "say",
+              "ceki",
+              "yuklenen",
+              "kub",
+              "qiymet",
+              "hesab",
+              "total",
+              "odenen",
+              "qaliq",
+              "elave_ceki",
+              "tarif",
+              "elave_qiymet",
+              "extra",
+              "avans",
+              "aciqlama",
+              "tarix",
+            ];
+
+            // 2. Başlıqlar üçün Azərbaycan variantı!
+            const columnTitles = {
+              konteyner_nomresi: "Konteyner Nömrəsi",
+              container_name: "Konteyner Adı",
+              fis: "Fiş",
+              kod: "Kod",
+              gonderen: "Göndərən",
+              alici: "Alıcı",
+              elaqe: "Əlaqə",
+              qutu: "Qutu",
+              say: "Say",
+              ceki: "Çəki",
+              yuklenen: "Yüklənən",
+              kub: "Kub",
+              qiymet: "Qiymət",
+              hesab: "Hesab",
+              total: "Cəmi",
+              odenen: "Ödənən",
+              qaliq: "Qalıq",
+              elave_ceki: "Əlavə Çəki",
+              tarif: "Tarif",
+              elave_qiymet: "Əlavə Qiymət",
+              extra: "Əlavə",
+              avans: "Avans",
+              aciqlama: "Açıqlama",
+              tarix: "Tarix",
+            };
+
+            const columns = [
+              {
+                title: "#",
+                formatter: "rownum",
+                hozAlign: "center",
+                width: 60,
+                headerSort: false,
+              },
+              { title: "ID", field: "id", headerSort: false },
+
+              // ✅ KONTEYNER NOMRESİ - autocomplete ilə
+              {
+                title: "Konteyner nömrəsi",
+                field: "konteyner_nomresi",
+                editor: "list",
+                editorParams: function (cell) {
+                  return {
+                    autocomplete: true,
+                    values: containerList.map((item) => ({
+                      label: `${item.number} | ${item.name}`,
+                      value: item.number,
+                    })),
+                    listItemFormatter: function (label, value, data) {
+                      return label;
+                    },
+                    placeholder: "Konteyner yaz...", // yalnız editor üçün
+                    freetext: false,
+                    allowEmpty: true,
+                    showListOnEmpty: true,
+                  };
+                },
+                headerFilter: "input",
+                headerFilterPlaceholder: "Axtar", // <-- Əlavə olundu!
+                headerSort: false,
+
+                // --- ƏSAS FUNKSİYA ---
+                cellEdited: function (cell) {
+                  const selectedNumber = cell.getValue();
+                  const found = containerList.find(
+                    (item) => item.number === selectedNumber
+                  );
+                  if (found) {
+                    cell.getRow().update({ container_name: found.name });
+                  }
+                },
+              },
+
+              // ✅ Qalan sahələr (konteyner_nomresi çıxarılıb)
+
+              ...fields
+                .filter((field) => field !== "konteyner_nomresi")
+                .map((field) => ({
+                  title: columnTitles[field] || field,
+                  field,
+                  minWidth: 80,
+                  editor:
+                    field === "alici" || field === "hesab" ? "select" : "input",
+                  editorParams:
+                    field === "alici"
+                      ? {
+                          values: owners.map(
+                            (o) => `${o.customer_code} - ${o.customer_name}`
+                          ),
+                          autocomplete: true,
+                        }
+                      : field === "hesab"
+                      ? {
+                          values: ["xususi", "kub", "ceki"],
+                        }
+                      : undefined,
+                  headerClick: createPopupFilter(field),
+                  headerFilter: "input",
+                  headerFilterPlaceholder: "Axtar",
+                  headerFilterLiveFilter: true,
+                  movableColumns: true,
+                  headerSort: false,
+                  formatter:
+                    field === "elaqe"
+                      ? function (cell) {
+                          const val = cell.getValue();
+                          if (!val) return "";
+                          const cleaned = val.replace(/[^\d+]/g, "");
+                          return `<a href="tel:${cleaned}" style="color:#6366f1;text-decoration:underline">${val}</a>`;
+                        }
+                      : undefined,
+                  headerFilterFunc: (headerValue, rowValue) => {
+                    if (!headerValue) return true;
+                    return String(rowValue)
+                      .toLowerCase()
+                      .includes(String(headerValue).toLowerCase());
+                  },
+                  cellEdited: function (cell) {
+                    const oldVal = cell.getOldValue();
+                    const el = cell.getElement();
+                    el.innerHTML += ` <span style="color:red;cursor:pointer" onclick="this.parentElement.innerText='${oldVal}'">↩</span>`;
+
+                    const field = cell.getColumn().getField();
+                    const row = cell.getRow();
+                    const val = (cell.getValue() || "").toString().trim();
+                    const rowData = row.getData();
+                    const rowEl = row.getElement();
+                    rowEl.style.backgroundColor = "#6366f1";
+
+                    if (["alici", "gonderen"].includes(field)) {
+                      const match = val.match(/^([A-Z0-9]+)\s*-\s*(.+)$/);
+                      if (match) {
+                        const code = match[1].trim();
+                        const name = match[2].trim();
+                        const matched = owners.find(
+                          (o) =>
+                            o.customer_code.trim().toUpperCase() ===
+                              code.toUpperCase() &&
+                            o.customer_name.trim().toUpperCase() ===
+                              name.toUpperCase()
+                        );
+                        if (matched) {
+                          row.update({
+                            kod: matched.customer_code,
+                            elaqe: matched.customer_number,
+                          });
+                        }
+                      }
+                    }
+
+                    if (field === "elave_qiymet") {
+                      const yeni_elave_qiymet =
+                        parseFloat(val.replace(",", ".")) || 0;
+                      const kohne_elave_qiymet =
+                        parseFloat(
+                          cell.getOldValue()?.toString().replace(",", ".")
+                        ) || 0;
+                      const main_total = parseFloat(rowData.total) || 0;
+                      const yeni_total = parseFloat(
+                        (
+                          main_total -
+                          kohne_elave_qiymet +
+                          yeni_elave_qiymet
+                        ).toFixed(2)
+                      );
+                      row.update({ total: yeni_total });
+                    }
+
+                    if (["elave_ceki", "tarif"].includes(field)) {
+                      const yeni_elave_ceki =
+                        parseFloat(
+                          rowData.elave_ceki?.toString().replace(",", ".")
+                        ) || 0;
+                      const yeni_tarif =
+                        parseFloat(
+                          rowData.tarif?.toString().replace(",", ".")
+                        ) || 0;
+                      const yeni_elave_total_qiymet = parseFloat(
+                        (yeni_elave_ceki * yeni_tarif).toFixed(2)
+                      );
+
+                      const kohne_elave_ceki =
+                        parseFloat(cell.getOldValue()) || 0;
+                      const otherField =
+                        field === "elave_ceki" ? "tarif" : "elave_ceki";
+                      const otherValue =
+                        parseFloat(
+                          row
+                            .getCell(otherField)
+                            ?.getValue()
+                            ?.toString()
+                            .replace(",", ".")
+                        ) || 0;
+                      const kohne_elave_total_qiymet = parseFloat(
+                        (kohne_elave_ceki * otherValue).toFixed(2)
+                      );
+
+                      const main_total = parseFloat(rowData.total) || 0;
+                      const yeni_total = parseFloat(
+                        (
+                          main_total -
+                          kohne_elave_total_qiymet +
+                          yeni_elave_total_qiymet
+                        ).toFixed(2)
+                      );
+                      row.update({ total: yeni_total });
+                    }
+
+                    if (["total", "odenen", "qaliq"].includes(field)) {
+                      const total = parseFloat(rowData.total) || 0;
+                      const odenen = parseFloat(rowData.odenen) || 0;
+                      const yeni_qaliq = parseFloat(
+                        (total - odenen).toFixed(2)
+                      );
+                      row.update({ qaliq: yeni_qaliq });
+                    }
+
+                    if (field === "hesab") {
+                      const hesab = val.toLowerCase();
+                      const qiymet =
+                        parseFloat(
+                          rowData.qiymet?.toString().replace(",", ".")
+                        ) || 0;
+                      let source = 0;
+                      if (hesab === "kub") {
+                        source = parseFloat(rowData.kub) || 0;
+                      } else if (hesab === "ceki") {
+                        source = parseFloat(rowData.ceki) || 0;
+                      } else {
+                        return;
+                      }
+                      const yeni_total = parseFloat(
+                        (source * qiymet).toFixed(2)
+                      );
+                      row.update({ total: yeni_total });
+                    }
+
+                    tableInstance.rowFormatter(row);
+                  },
+                })),
+            ];
+
+            tableInstance = new Tabulator("#product-table", {
+              height: "700px",
+              autoResize: true,
+              data: data,
+              columnHeaderMenu: true,
+              layout: "fitDataFill",
+              virtualDom: true,
+              placeholder: "🔍 Heç bir data tapılmadı.",
+              columns: columns,
+              columnDefaults: { headerSort: false },
+              frozenRows: 0,
+              movableColumns: true,
+              columnHeaderVertAlign: "bottom",
+              columnHeaderSortMulti: false,
+
+              rowFormatter: function (row) {
+                const data = row.getData();
+                const el = row.getElement();
+                el.style.backgroundColor = "";
+
+                if (data.qaliq < 0) {
+                  el.style.backgroundColor = "#ffe5e5"; // Açıq qırmızı
+                } else if (data.qaliq > 1000) {
+                  el.style.backgroundColor = "#e5ffe5"; // Açıq yaşıl
+                } else if (data.qaliq === 0) {
+                  el.style.backgroundColor = "#f0f0f0"; // Boz
+                }
+              },
+            });
+          })
+          .catch((err) => {
+            console.error("❌ API Error:", err);
+            document.getElementById("message").innerText =
+              "❌ API bağlantısı zamanı xəta baş verdi.";
+          });
+      }
+
+      init();
+    </script>
+    <script>
+      function applyFilterForm() {
+        const kod = document
+          .getElementById("filter_kod")
+          .value.trim()
+          .toLowerCase();
+        const alici = document
+          .getElementById("filter_alici")
+          .value.trim()
+          .toLowerCase();
+        const gonderen = document
+          .getElementById("filter_gonderen")
+          .value.trim()
+          .toLowerCase();
+        const employee = document
+          .getElementById("filter_employee")
+          .value.trim()
+          .toLowerCase();
+        const elaqe = document
+          .getElementById("filter_elaqe")
+          .value.trim()
+          .toLowerCase();
+        const aciqlama = document
+          .getElementById("filter_mehsul_aciqlamasi")
+          .value.trim()
+          .toLowerCase();
+        const konteyner = document
+          .getElementById("filter_konteyner")
+          .value.trim()
+          .toLowerCase();
+        const konteynerAd = document
+          .getElementById("filter_container_name")
+          .value.trim()
+          .toLowerCase();
+        const startDate = document.getElementById("filter_start").value;
+        const endDate = document.getElementById("filter_end").value;
+        const minQiymet =
+          parseFloat(
+            document.getElementById("filter_min_total_qiymet").value
+          ) || 0;
+        const maxQiymet =
+          parseFloat(
+            document.getElementById("filter_max_total_qiymet").value
+          ) || Infinity;
+        const minOdenen =
+          parseFloat(document.getElementById("filter_min_odenen").value) || 0;
+        const maxOdenen =
+          parseFloat(document.getElementById("filter_max_odenen").value) ||
+          Infinity;
+        const limit = parseInt(document.getElementById("filter_limit").value);
+
+        tableInstance.clearFilter();
+
+        const filters = [];
+
+        if (kod) filters.push({ field: "kod", type: "like", value: kod });
+        if (alici) filters.push({ field: "alici", type: "like", value: alici });
+        if (gonderen)
+          filters.push({ field: "gonderen", type: "like", value: gonderen });
+        if (employee)
+          filters.push({ field: "fis", type: "like", value: employee });
+        if (elaqe) filters.push({ field: "elaqe", type: "like", value: elaqe });
+        if (aciqlama)
+          filters.push({ field: "aciqlama", type: "like", value: aciqlama });
+        if (konteyner)
+          filters.push({
+            field: "konteyner_nomresi",
+            type: "like",
+            value: konteyner,
+          });
+        if (konteynerAd)
+          filters.push({
+            field: "container_name",
+            type: "like",
+            value: konteynerAd,
+          });
+
+        filters.push({
+          field: "total",
+          type: "between",
+          value: [minQiymet, maxQiymet],
+        });
+
+        filters.push({
+          field: "odenen",
+          type: "between",
+          value: [minOdenen, maxOdenen],
+        });
+
+        if (startDate && endDate) {
+          filters.push({
+            field: "tarix",
+            type: function (cellValue) {
+              return cellValue >= startDate && cellValue <= endDate;
+            },
+          });
+        }
+
+        tableInstance.setFilter(filters);
+
+        // LIMIT tətbiq etmək istəyirsənsə sadəcə gizli rows-ları gizlətməklə deyil, pagination kimi tətbiq et
+        // if (limit && limit > 0) {
+        //   // bunu istifadə edə bilərsən əgər mütləq limitləmək istəyirsənsə
+        //   const allRows = tableInstance.getRows();
+        //   allRows.forEach((row, idx) => {
+        //     row.getElement().style.display = idx < limit ? '' : 'none';
+        //   });
+        // }
+      }
+    </script>
+    <script>
+      document.getElementById("filterBtn").addEventListener("click", () => {
+        applyFilterForm();
+      });
+      function resetFilters() {
+        document.getElementById("filterForm").reset();
+        tableInstance.clearFilter();
+        init(); // cədvəli yenidən doldur (əgər lazımdırsa)
+      }
+    </script>
+  </body>
+</html>

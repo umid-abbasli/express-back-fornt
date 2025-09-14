@@ -1,0 +1,82 @@
+{
+  "name": "express ",
+  "version": "3.0.9",
+  "description": "Express ",
+  "main": "app.js",
+  "author": "Au",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win",
+    "dist": "electron-builder",
+    "safe-dist": "set CSC_IDENTITY_AUTO_DISCOVERY=false && electron-builder --win --x64"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.1.0",
+    "@fastify/multipart": "^9.2.1",
+    "@fastify/static": "^8.2.0",
+    "body-parser": "^1.20.3",
+    "canvas": "^3.0.1",
+    "cors": "^2.8.5",
+    "electron-log": "^5.4.0",
+    "electron-updater": "^6.6.2",
+    "express": "^4.21.2",
+    "fastify": "^5.6.0",
+    "handsontable": "^15.3.0",
+    "jquery": "^3.7.1",
+    "jsbarcode": "^3.11.6",
+    "json2csv": "^6.0.0-alpha.2",
+    "multer": "^1.4.5-lts.2",
+    "mysql": "^2.18.1",
+    "mysql2": "^3.14.1",
+    "spectre.css": "^0.5.9",
+    "toastr": "^2.1.4",
+    "xlsx": "^0.17.5"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.express",
+    "productName": "Express ",
+    "icon": "kargo.ico",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "pages/**/*",
+      "assets/**/*",
+      "preload.js",
+      "app.js",
+      "backend/**/*",
+      "package.json",
+      "preload.js"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "kargo.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Express "
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "http://menimkargom.online/kargo/dist/"
+      }
+    ]
+  }
+}

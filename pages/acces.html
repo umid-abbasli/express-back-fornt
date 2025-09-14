@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page 1</title>
+
+    <script src="../assets/js/config.js"></script>
+
+    <link rel="stylesheet" href="../assets/css/reset.css" />
+    <link
+      rel="stylesheet"
+      href="../node_modules/spectre.css/dist/spectre.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/excel-style.css" />
+    <!-- Handsontable CSS və JS -->
+    <script
+      src="https://kit.fontawesome.com/9aaaecc4d1.js"
+      crossorigin="anonymous"
+    ></script>
+    <style>
+      .access-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 999;
+      }
+
+      .access-modal {
+        background: #fff;
+        border-radius: 10px;
+        width: 100%;
+        max-width: 460px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+        animation: fadeIn 0.3s ease-in-out;
+      }
+
+      .access-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f8f8f8;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid #eee;
+      }
+
+      .access-modal-header h3 {
+        font-size: 1.1rem;
+        margin: 0;
+      }
+
+      .close-btn {
+        background: transparent;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #888;
+      }
+
+      .access-modal-body {
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .access-modal-body input[type="text"],
+      .access-modal-body input[type="password"] {
+        padding: 0.6rem;
+        font-size: 1rem;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        outline: none;
+        transition: 0.2s ease;
+      }
+
+      .access-modal-body input:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.15);
+      }
+
+      .checkbox-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.3rem 1rem;
+        margin-top: 0.5rem;
+      }
+
+      .submit-btn {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 0.7rem 1rem;
+        font-size: 1rem;
+        border-radius: 6px;
+        margin-top: 0.5rem;
+        cursor: pointer;
+      }
+
+      .submit-btn:hover {
+        background-color: #005dc6;
+      }
+
+      @keyframes fadeIn {
+        from {
+          transform: translateY(-10px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .spinner-border {
+        width: 4rem;
+        height: 4rem;
+        border: 0.4em solid #ccc;
+        border-top-color: #007bff;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+    </style>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css"
+    />
+  </head>
+
+  <body>
+    <div class="container">
+      <nav class="sidebar" id="sidebarComponent"></nav>
+      <script>
+        // Sidebar yüklə
+        fetch("./sidebar.html")
+          .then((res) => res.text())
+          .then((html) => {
+            document.getElementById("sidebarComponent").innerHTML = html;
+          })
+          .catch((err) => console.error("❌ Sidebar yüklənmədi:", err));
+      </script>
+
+      <main class="content">
+        <h2>Access İdarə Paneli</h2>
+
+        <!-- Yeni əlavə formu -->
+        <form
+          id="accessForm"
+          style="display: none !important"
+          class="form-group"
+        >
+          <input
+            class="form-input"
+            type="text"
+            name="program_title"
+            placeholder="Title (məs: ceo)"
+            required
+          />
+          <label class="form-checkbox">
+            <input type="checkbox" name="user_module" /> User Module
+          </label>
+          <label class="form-checkbox">
+            <input type="checkbox" name="anbar_module" /> Anbar Module
+          </label>
+          <button class="btn btn-primary" type="submit">
+            Əlavə et / Yenilə
+          </button>
+        </form>
+
+        <h3>Mövcud Access-lər</h3>
+        <table class="table table-striped table-hover" id="accessTable">
+          <thead>
+            <tr>
+              <th>Başlıq</th>
+              <th>Məhsullar</th>
+              <th>Müştərilər</th>
+              <th>Mühasibat</th>
+              <th>Konteynerlər</th>
+              <th>Kassa</th>
+              <th>Yeni Konteyner</th>
+              <th>Konteyner Xərcləri</th>
+              <th>Audit</th>
+              <th>Düzəliş Aktivdir</th>
+              <th>İcazələr</th>
+              <th>Müştəri Siyahısı</th>
+              <th>Kassa Əməliyyatı</th>
+              <th>Şirkət Xərcləri</th>
+              <th>Endirim Məbləği</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <button
+          class="btn btn-primary"
+          style="margin-top: 20px"
+          onclick="openAccessModal()"
+        >
+          <i class="fas fa-user-plus"></i> Yeni Access İstifadəçisi
+        </button>
+        <!-- Yeni Access User Form -->
+        <section>
+          <div
+            id="accessModal"
+            class="access-modal-overlay"
+            style="display: none"
+          >
+            <div class="access-modal">
+              <div class="access-modal-header">
+                <h3>Yeni Access İstifadəçisi</h3>
+                <button onclick="closeAccessModal()" class="close-btn">
+                  &times;
+                </button>
+              </div>
+              <form id="newAccessForm" class="access-modal-body">
+                <label>İstifadəçi adı</label>
+                <input type="text" name="title" required placeholder="admin" />
+
+                <label>Şifrə</label>
+                <input
+                  type="password"
+                  name="password"
+                  required
+                  placeholder="••••••••"
+                />
+
+                <label>İcazələr:</label>
+                <div class="checkbox-group">
+                  <label><input type="checkbox" name="products" /> Anbar</label>
+                  <label
+                    ><input type="checkbox" name="customers" />
+                    Müştərilər</label
+                  >
+                  <label
+                    ><input type="checkbox" name="accounting" />
+                    Mühasibatlıq</label
+                  >
+                  <label
+                    ><input type="checkbox" name="containers" />
+                    Konteynerlər</label
+                  >
+                  <label><input type="checkbox" name="kassa" /> Kassa</label>
+                  <label
+                    ><input type="checkbox" name="new-container" /> Yeni
+                    Konteyner</label
+                  >
+                  <label
+                    ><input type="checkbox" name="container-expenses" />
+                    Konteyner Xərcləri</label
+                  >
+                  <label><input type="checkbox" name="audit" /> Audit</label>
+                  <label
+                    ><input type="checkbox" name="edit-enabled" />
+                    Redaktə</label
+                  >
+                  <label
+                    ><input type="checkbox" name="customers-list" /> Müştəri
+                    siyahısı</label
+                  >
+                  <label
+                    ><input type="checkbox" name="kassa-emeliyyat" /> Kassa
+                    əməliyyatı</label
+                  >
+                  <label
+                    ><input type="checkbox" name="sirket-xercleri" /> Şirkət
+                    xərcləri</label
+                  >
+
+                  <label><input type="checkbox" name="endrim" /> Endirim</label>
+                  <label>Endirim Məbləği</label>
+                  <input
+                    type="number"
+                    name="endirim_meblegi"
+                    step="0.01"
+                    value="0"
+                  />
+                </div>
+
+                <button type="submit" class="submit-btn">Əlavə et</button>
+              </form>
+            </div>
+          </div>
+        </section>
+        <script>
+          function openAccessModal() {
+            document.getElementById("accessModal").style.display = "flex";
+          }
+
+          function closeAccessModal() {
+            document.getElementById("accessModal").style.display = "none";
+          }
+
+          // ⛳ Yeni istifadəçi əlavə formu
+          document
+            .getElementById("newAccessForm")
+            .addEventListener("submit", async (e) => {
+              e.preventDefault();
+              const form = e.target;
+              const data = new FormData(form);
+
+              const payload = {
+                title: data.get("title"),
+                password: data.get("password"),
+                products: data.get("products") ? 1 : 0,
+                customers: data.get("customers") ? 1 : 0,
+                accounting: data.get("accounting") ? 1 : 0,
+                containers: data.get("containers") ? 1 : 0,
+                kassa: data.get("kassa") ? 1 : 0,
+                "new-container": data.get("new-container") ? 1 : 0,
+                "container-expenses": data.get("container-expenses") ? 1 : 0,
+                audit: data.get("audit") ? 1 : 0,
+                "edit-enabled": data.get("edit-enabled") ? 1 : 0,
+                "customers-list": data.get("customers-list") ? 1 : 0,
+                "kassa-emeliyyat": data.get("kassa-emeliyyat") ? 1 : 0,
+                "sirket-xercleri": data.get("sirket-xercleri") ? 1 : 0,
+
+                endrim: data.get("endrim") ? 1 : 0,
+                endirim_meblegi: parseFloat(data.get("endirim_meblegi") || 0),
+              };
+
+              try {
+                const res = await fetch(
+                  "http://72.60.37.53:2541/access-user",
+                  {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                  }
+                );
+
+                const result = await res.json();
+                alert(result.message);
+                form.reset();
+                closeAccessModal();
+                fetchAccessData();
+              } catch (err) {
+                alert("❌ Əlavə uğursuz oldu!");
+                console.error(err);
+              }
+            });
+
+          // ✅ Checkbox render funksiyası
+          function renderCheckbox(field, value, title) {
+            return `
+      <td>
+        <input type="checkbox"
+          data-title="${title}"
+          data-field="${field}"
+          ${value ? "checked" : ""}
+          onchange="updateAccess(this)">
+      </td>
+    `;
+          }
+
+          // ✅ Endirim input render funksiyası
+          function renderInput(field, value, title) {
+            return `
+      <td>
+        <input type="number"
+          data-title="${title}"
+          data-field="${field}"
+          value="${value ?? 0}"
+          step="0.01"
+          onchange="updateAccessInput(this)" />
+      </td>
+    `;
+          }
+
+          // ✅ Checkbox dəyişəndə serverə göndər
+          async function updateAccess(checkbox) {
+            const title = checkbox.dataset.title;
+            const field = checkbox.dataset.field;
+            const newValue = checkbox.checked ? 1 : 0;
+
+            const payload = { title, field, value: newValue };
+
+            try {
+              const res = await fetch(
+                "http://72.60.37.53:2541/update-access",
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(payload),
+                }
+              );
+
+              const result = await res.json();
+              console.log("🔄 UPDATE cavabı:", result);
+            } catch (err) {
+              console.error("❌ Access yeniləmə xətası:", err);
+            }
+          }
+
+          // ✅ Endirim input dəyişəndə serverə göndər
+          async function updateAccessInput(input) {
+            const title = input.dataset.title;
+            const field = input.dataset.field;
+            const newValue = parseFloat(input.value) || 0;
+
+            const payload = { title, field, value: newValue };
+
+            try {
+              const res = await fetch(
+                "http://72.60.37.53:2541/update-access",
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(payload),
+                }
+              );
+
+              const result = await res.json();
+              console.log("🔄 Endirim UPDATE cavabı:", result);
+            } catch (err) {
+              console.error("❌ Endirim yeniləmə xətası:", err);
+            }
+          }
+
+          // ✅ Access məlumatlarını gətir və render et
+          async function fetchAccessData() {
+            try {
+              const res = await fetch("http://72.60.37.53:2540/accesses");
+              const data = await res.json();
+              const arrayData = Array.isArray(data) ? data : [data];
+
+              const tbody = document.querySelector("#accessTable tbody");
+              tbody.innerHTML = "";
+
+              arrayData.forEach((access) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+          <td>${access.title}</td>
+          ${renderCheckbox("products", access.products, access.title)}
+          ${renderCheckbox("customers", access.customers, access.title)}
+          ${renderCheckbox("accounting", access.accounting, access.title)}
+          ${renderCheckbox("containers", access.containers, access.title)}
+          ${renderCheckbox("kassa", access.kassa, access.title)}
+          ${renderCheckbox(
+            "new-container",
+            access["new-container"],
+            access.title
+          )}
+          ${renderCheckbox(
+            "container-expenses",
+            access["container-expenses"],
+            access.title
+          )}
+          ${renderCheckbox("audit", access.audit, access.title)}
+          ${renderCheckbox(
+            "edit-enabled",
+            access["edit-enabled"],
+            access.title
+          )}
+          ${renderCheckbox("endrim", access.endrim, access.title)}
+          ${renderCheckbox("customers-list", access["customers-list"], access.title)}
+${renderCheckbox("kassa-emeliyyat", access["kassa-emeliyyat"], access.title)}
+${renderCheckbox("sirket-xercleri", access["sirket-xercleri"], access.title)}
+
+          ${renderInput(
+            "endirim_meblegi",
+            access.endirim_meblegi,
+            access.title
+          )}
+        `;
+                tbody.appendChild(tr);
+              });
+            } catch (err) {
+              alert("❌ Access məlumatları alına bilmədi!");
+              console.error("❌ fetchAccessData Error:", err);
+            }
+          }
+
+          // 🧩 Əlavə form üçün də listener
+          document
+            .getElementById("accessForm")
+            .addEventListener("submit", async (e) => {
+              e.preventDefault();
+              const form = e.target;
+              const formData = new FormData(form);
+
+              const payload = {
+                program_title: formData.get("program_title"),
+                user_module: formData.get("user_module") ? 1 : 0,
+                anbar_module: formData.get("anbar_module") ? 1 : 0,
+              };
+
+              try {
+                const res = await fetch(
+                  "http://72.60.37.53:2541/access-user",
+                  {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                  }
+                );
+
+                const msg = await res.json();
+                alert(msg.message);
+                form.reset();
+                fetchAccessData();
+              } catch (err) {
+                alert("❌ Əlavə və ya yeniləmə uğursuz oldu!");
+                console.error("❌ Submit error:", err);
+              }
+            });
+
+          // İlk açılışda datanı çək
+          fetchAccessData();
+        </script>
+      </main>
+    </div>
+
+    <script src="../assets/js/access.js"></script>
+    <script type="module">
+      import { applyAccessControl } from "../assets/js/accessControl.js";
+
+      await applyAccessControl();
+    </script>
+
+    <script
+      src="https://kit.fontawesome.com/9aaaecc4d1.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  </body>
+</html>

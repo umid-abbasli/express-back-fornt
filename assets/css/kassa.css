@@ -1,0 +1,224 @@
+.kassa-wrapper {
+    max-width: 600px;
+    margin: auto;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 10px;
+    box-shadow: 0 0 10px #ddd;
+}
+
+.kassa-wrapper table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.kassa-wrapper th,
+.kassa-wrapper td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: left;
+}
+
+#customerSuggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #ccc;
+    max-height: 500px;
+    overflow-y: auto;
+    z-index: 1000;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#customerSuggestions li {
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+#customerSuggestions li:hover {
+    background-color: #f1f1f1;
+}
+
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    opacity: 1;
+}
+
+.modal-container {
+    background: #fff;
+    width: 400px;
+    margin: 10% auto;
+    padding: 1rem;
+    border-radius: 10px;
+    position: relative;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-overlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+}
+
+.main_row {
+    display: grid;
+    grid-template-columns: calc(50% - 20px) calc(50% - 20px);
+    gap: 40px;
+}
+
+.main_left {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 700px;
+    overflow-y: auto;
+}
+
+.main_right_content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form_inputs,
+.odenis,
+.depozit {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.odenis,
+.depozit {
+    width: 100%;
+    grid-column: span 2;
+}
+
+#savePayment {
+    width: 100%;
+    grid-column: span 2;
+}
+
+#paymentForm input {
+    border-radius: 4px;
+}
+
+.form_bottom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.table {
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+#paymentForm button {
+    border-radius: 6px;
+}
+.payment-input input,td input{
+    border: 1px solid #e6e6e6;
+    border-radius: 4px;
+    padding: 5px 7px;
+    max-width: 100px;
+}
+.search_customer label {
+    display: flex;
+    align-items: center;
+    padding: 0 0 15px;
+    justify-content: space-between;
+}
+
+.search_customer label button {
+    background: transparent;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.search_customer label button:hover {
+    opacity: 0.6;
+}
+
+.table_section {
+    max-height: 1100px;
+    overflow: auto;
+}
+
+.product_list_table {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.product_list_table th,
+.product_list_table td {
+    white-space: nowrap;
+}
+
+.clickable-row {
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.clickable-row:hover {
+    background-color: #f3f3f3;
+}
+.export_buttons{
+    display: flex;
+    gap: 10px;
+    flex-direction: row;
+    align-items: center;
+}
+.export_button{
+    padding: 10px 15px;
+    border-radius: 5px;
+    background: #eef;
+    color: #000;
+    border: none;
+    outline: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    width: 100%;
+    justify-content: center;
+}
+.export_button img{
+    width: 24px;
+}
+.export_kassa{
+    background: #e6e6e6;
+}
+.head{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.head nav a{
+    display: flex;
+    align-items: center;
+    padding: 10px 50px;
+    background: #005fa3;
+    color: #fff;
+    border-radius: 10px;
+    gap: 10px;
+}

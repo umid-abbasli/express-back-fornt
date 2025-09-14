@@ -1,0 +1,247 @@
+# Express Kargo Fastify API Endpoints
+# Server: http://localhost:9110
+
+## GET ENDPOINTS
+
+### Konteynerler
+GET /containers-name
+- Açıklama: Tüm konteynerleri listele
+- Parametreler: Yok
+- Örnek: http://localhost:9110/containers-name
+
+GET /get-containers-main
+- Açıklama: Ana konteyner listesi
+- Parametreler: Yok
+- Örnek: http://localhost:9110/get-containers-main
+
+### Müşteriler
+GET /musteri-detalli
+- Açıklama: Müşteri detaylarını getir
+- Parametreler: userCode (query)
+- Örnek: http://localhost:9110/musteri-detalli?userCode=12345
+
+GET /get-customers
+- Açıklama: Tüm müşterileri listele
+- Parametreler: Yok
+- Örnek: http://localhost:9110/get-customers
+
+GET /get-users
+- Açıklama: Tüm kullanıcıları listele
+- Parametreler: Yok
+- Örnek: http://localhost:9110/get-users
+
+### Ürünler
+GET /get-products
+- Açıklama: Sayfalanmış ürün listesi (filtreleme ile)
+- Parametreler: 
+  - page (query, default: 1)
+  - limit (query, default: 50)
+  - search (query, optional)
+  - konteyner (query, optional)
+  - kod (query, optional)
+  - gonderen (query, optional)
+  - alici (query, optional)
+  - hesablanma_usulu (query, optional)
+  - startDate (query, optional)
+  - endDate (query, optional)
+- Örnek: http://localhost:9110/get-products?page=1&limit=20&search=test
+
+GET /get-all-products
+- Açıklama: Tüm ürünleri getir
+- Parametreler: Yok
+- Örnek: http://localhost:9110/get-all-products
+
+GET /get-all-products-fast
+- Açıklama: Hızlı ürün yükleme (sadece gerekli alanlar)
+- Parametreler: Yok
+- Örnek: http://localhost:9110/get-all-products-fast
+- Performance: ~2-3 saniye (11.4 MB veri için)
+
+GET /get-all-products-minimal
+- Açıklama: Minimal alanlarla maksimum hız
+- Parametreler: Yok
+- Örnek: http://localhost:9110/get-all-products-minimal
+- Performance: ~1-2 saniye (sadece temel alanlar)
+
+GET /get-products-count
+- Açıklama: Sadece ürün sayısı
+- Parametreler: Yok
+- Örnek: http://localhost:9110/get-products-count
+- Performance: ~100-200ms
+
+GET /get-products-stream
+- Açıklama: Streaming ile büyük veri yükleme
+- Parametreler: Yok
+- Örnek: http://localhost:9110/get-products-stream
+- Performance: Progressive loading (anında başlar)
+
+GET /get-product-stats
+- Açıklama: Ürün istatistikleri
+- Parametreler: Yok
+- Örnek: http://localhost:9110/get-product-stats
+
+GET /get-unique-values
+- Açıklama: Belirli alan için benzersiz değerler
+- Parametreler: field (query, required)
+- İzin verilen alanlar: id, fis, kod, gonderen, alici, elaqe, hesablanma_usulu, konteyner_nomresi, yaradilma_tarixi
+- Örnek: http://localhost:9110/get-unique-values?field=kod
+
+### Kasa
+GET /get-joined-kassa-payments
+- Açıklama: Kasa ödemelerini getir (filtreleme parametreleri ile)
+- Parametreler:
+  - musteri_kodu (query, optional)
+  - emeliyyati_eden (query, optional)
+  - startDate (query, optional)
+  - endDate (query, optional)
+  - minAmount (query, optional)
+  - maxAmount (query, optional)
+  - kassa_adi (query, optional)
+  - evrak_no (query, optional)
+  - qeyd (query, optional)
+  - grup (query, optional)
+  - doviz_novu (query, optional)
+  - product_kod (query, optional)
+  - konteyner (query, optional)
+  - limit (query, default: 1000)
+- Örnek: http://localhost:9110/get-joined-kassa-payments?musteri_kodu=123&startDate=2024-01-01
+
+### Konfigürasyon
+GET /config
+- Açıklama: Program konfigürasyonunu getir
+- Parametreler: program_name (query)
+- Örnek: http://localhost:9110/config?program_name=default
+
+GET /discount
+- Açıklama: İndirim bilgilerini getir
+- Parametreler: program_id (query, optional) veya program_name (query, optional)
+- Örnek: http://localhost:9110/discount?program_name=default
+
+### Erişim
+GET /access
+- Açıklama: Kullanıcı erişim bilgilerini getir
+- Parametreler: program (query, default: "default")
+- Örnek: http://localhost:9110/access?program=default
+
+GET /accesses
+- Açıklama: Tüm erişim rolleri
+- Parametreler: Yok
+- Örnek: http://localhost:9110/accesses
+
+### İstatistikler
+GET /api/container-discounts
+- Açıklama: Konteyner indirim istatistikleri
+- Parametreler: Yok
+- Örnek: http://localhost:9110/api/container-discounts
+
+## POST ENDPOINTS
+
+### Ürünler
+POST /save-products
+- Açıklama: Ürünleri kaydet/güncelle/sil
+- Body: JSON
+- Örnek Body:
+{
+  "products": [
+    {
+      "id": 1,
+      "kod": "12345",
+      "alici": "Müşteri Adı",
+      "total_qiymet": 100.50,
+      "odenen": 50.00,
+      "action": "update"
+    }
+  ]
+}
+
+### Kasa
+POST /update-joined-kassa-payments
+- Açıklama: Kasa ödemelerini güncelle
+- Body: JSON
+- Örnek Body:
+{
+  "kassa": [
+    {
+      "id": 1,
+      "mebleg": 100.00,
+      "musteri_kodu": "12345"
+    }
+  ],
+  "payments": []
+}
+
+### İndirimler
+POST /discount
+- Açıklama: Yeni indirim oluştur
+- Body: JSON
+- Örnek Body:
+{
+  "program_id": 1,
+  "program_name": "default",
+  "discount_amount": 50.00
+}
+
+POST /apply-container-discount
+- Açıklama: Konteyner indirimi uygula
+- Body: JSON
+- Örnek Body:
+{
+  "containerNumber": "CONT001",
+  "fisFromClient": "FIS123",
+  "requested": 25.00,
+  "qeyd": "Test indirimi",
+  "kassa_adi": "Ana Kasa",
+  "emeliyyati_eden": "Admin"
+}
+
+### Erişim
+POST /access
+- Açıklama: Kullanıcı erişim ayarlarını güncelle/oluştur
+- Body: JSON
+- Örnek Body:
+{
+  "program_title": "default",
+  "anbar_module": 1,
+  "user_module": 1,
+  "kontainer_module": 1,
+  "audit_module": 0,
+  "muhasib_module": 0
+}
+
+POST /update-access
+- Açıklama: Erişim izinlerini güncelle
+- Body: JSON
+- Örnek Body:
+{
+  "title": "admin",
+  "field": "anbar_module",
+  "value": 1
+}
+
+### Excel
+POST /export-products-excel
+- Açıklama: Ürünleri Excel'e aktar
+- Body: JSON
+- Örnek Body:
+{
+  "filters": {
+    "search": "test",
+    "startDate": "2024-01-01",
+    "endDate": "2024-12-31"
+  }
+}
+
+## HATA KODLARI
+- 400: Bad Request - Geçersiz parametreler
+- 404: Not Found - Kaynak bulunamadı
+- 500: Internal Server Error - Sunucu hatası
+
+## BAŞARILI YANITLAR
+- 200: OK - Başarılı işlem
+- 201: Created - Yeni kayıt oluşturuldu
+
+## NOTLAR
+- Tüm tarih formatları: YYYY-MM-DD
+- Tüm para birimleri: AZN (Azerbaycan Manatı)
+- Timezone: Asia/Baku
+- Maksimum dosya boyutu: 100MB

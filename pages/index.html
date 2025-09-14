@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page 1</title>
+    <script
+      src="https://code.jquery.com/jquery-3.7.1.min.js"
+      integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+      crossorigin="anonymous"
+    ></script>
+    <link rel="stylesheet" href="../assets/css/reset.css" />
+    <link
+      rel="stylesheet"
+      href="../node_modules/spectre.css/dist/spectre.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/excel-style.css" />
+    <!-- Handsontable CSS və JS -->
+    <!-- Toastr CSS -->
+
+    <!-- jQuery əvvəl -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <!-- Toastr CSS/JS -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        if (!window.electronAPI) return;
+
+        toastr.options = {
+          timeOut: 0,
+          extendedTimeOut: 0,
+          closeButton: true,
+          tapToDismiss: false,
+        };
+
+        let progressToast = null;
+
+        window.electronAPI.onUpdateStatus((d) => {
+          if (d.type === "available") {
+            toastr.info(d.msg || "Yükləmə başlayır...", "Yeniləmə");
+          } else if (d.type === "downloaded") {
+            const html = `Yeni versiya endirildi.<br>
+        <button id="updInstall" style="margin-top:8px;padding:6px 10px;border:0;border-radius:6px;cursor:pointer">
+          Quraşdır və yenidən aç
+        </button>`;
+            toastr.success(html, "Yeniləmə hazırdır");
+            if (progressToast) {
+              toastr.clear(progressToast);
+              progressToast = null;
+            }
+          }
+        });
+
+        window.electronAPI.onUpdateProgress((p) => {
+          const msg = `Yüklənir: ${p.percent}% (${p.transferredMB}/${p.totalMB} MB)`;
+          if (!progressToast)
+            progressToast = toastr.info(msg, "Yeniləmə gedir...");
+          else {
+            const el = (progressToast[0] || progressToast).querySelector?.(
+              ".toast-message"
+            );
+            if (el) el.textContent = msg;
+          }
+        });
+
+        document.addEventListener("click", (e) => {
+          if (e.target?.id === "updInstall") window.electronAPI.installUpdate();
+        });
+
+        // yalnız indexdə çağır
+        window.electronAPI.startUpdateCheck();
+      });
+    </script>
+
+    <script
+      src="https://kit.fontawesome.com/9aaaecc4d1.js"
+      crossorigin="anonymous"
+    ></script>
+
+    <style>
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .spinner-border {
+        width: 4rem;
+        height: 4rem;
+        border: 0.4em solid #ccc;
+        border-top-color: #007bff;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      .stats {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+      .stats div {
+        background: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 19px;
+        box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 30px;
+      }
+      table th,
+      table td {
+        padding: 8px;
+        border: 1px solid #ddd;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+      .card {
+        background: white;
+        padding: 1rem;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+      canvas {
+        margin-top: 2rem;
+        background: #ffffff;
+        padding: 1rem;
+        border-radius: 12px;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+        /* width: 100% !important; */
+        height: 500 !important;
+        max-width: 40%;
+        max-height: 500px;
+        margin-left: auto;
+        flex: 0 0 40%;
+        margin-right: auto;
+      }
+      .charts {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+      }
+    </style>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css"
+    />
+  </head>
+
+  <body>
+    <div
+      id="excel-upload-modal"
+      style="
+        display: none;
+        position: fixed;
+        top: 10%;
+        left: 10%;
+        width: 80%;
+        height: 80%;
+        background: white;
+        border: 1px solid #ccc;
+        z-index: 9999;
+        overflow: auto;
+        padding: 20px;
+      "
+    >
+      <h3>📋 Yüklənən Excel Məlumatları</h3>
+      <div id="modal-excel-table" style="width: 100%; height: 400px"></div>
+      <button id="save-uploaded-excel-btn" style="margin-top: 20px">
+        💾 Yadda saxla
+      </button>
+      <button
+        onclick="document.getElementById('excel-upload-modal').style.display='none'"
+        style="margin-top: 20px"
+      >
+        ❌ Bağla
+      </button>
+      <div
+        id="modal-summary"
+        style="margin-top: 10px; font-weight: bold; display: flex; gap: 2rem"
+      >
+        <div>📦 Qutu sayı: <span id="sum-ctn" class="sum-ctn">0</span></div>
+        <div>⚖️ Çəki: <span id="sum-weight" class="sum-weight">0</span> kg</div>
+        <div>📏 Kub: <span id="sum-cube" class="sum-kub">0</span> m³</div>
+        <div>💰 Məbləğ: <span id="sum-total" class="sum-amount">0</span> $</div>
+      </div>
+    </div>
+    <div class="container">
+      <nav class="sidebar" id="sidebarComponent"></nav>
+      <script async>
+        // Sidebar yüklə
+        fetch("./sidebar.html")
+          .then((res) => res.text())
+          .then((html) => {
+            document.getElementById("sidebarComponent").innerHTML = html;
+          })
+          .catch((err) => console.error("❌ Sidebar yüklənmədi:", err));
+      </script>
+      <main class="content">
+        <div
+          class="head_content"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 0 30px;
+          "
+        >
+          <div class="text_content">
+            <h1>📊 Ümumi Dashboard</h1>
+          </div>
+          <div class="button_group">
+            <button class="port_button2" data-port="2541">Guanzhou</button>
+            <button class="port_button2" data-port="2531">Yiwu</button>
+            <button class="port_button2" data-port="2551">Dubai</button>
+            <button class="port_button2" data-port="2521">Türkiyə</button>
+          </div>
+        </div>
+        <style>
+          .button_group {
+            display: flex;
+            gap: 10px;
+          }
+
+          .port_button2 {
+            padding: 8px 16px;
+            font-size: 16px;
+            background-color: white;
+            color: black;
+            border: 2px solid #4caf50;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+          }
+          .port_button2:hover {
+            background: #4caf50;
+          }
+          .port_button2.active {
+            background-color: #4caf50;
+            color: white;
+          }
+          .card {
+            position: relative;
+            background: white;
+            padding: 1.2rem 1rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-left: 5px solid #4caf50; /* Yaşıl xətt */
+          }
+
+          .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+          }
+
+          .card::before {
+            content: "📊";
+            font-size: 20px;
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            opacity: 0.1;
+          }
+          .card-link {
+            margin-top: 10px;
+            display: inline-block;
+            padding: 10px 14px;
+            font-size: 14px;
+            background-color: #4caf50;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+          }
+
+          .card-link:hover {
+            background-color: #3e8e41;
+            color: #ffffff;
+            text-decoration: none;
+          }
+        </style>
+        <div class="stats">
+          <div class="card">
+            Məhsul sayı: <b id="productCount">...</b>
+            <a href="./page1.html" class="card-link">📦 Məhsullara Bax</a>
+          </div>
+
+          <div class="card">
+            Müştəri sayı: <b id="customerCount">...</b>
+            <a href="./page2.html" class="card-link">👥 Müştərilər</a>
+          </div>
+
+          <div class="card">
+            Toplam Borc: <b id="totalDebt">...</b>
+            <a href="./user-filter.html" class="card-link">💳 Borc Siyahısı</a>
+          </div>
+
+          <div class="card">Toplam Ödəniş: <b id="totalPaid">...</b></div>
+
+          <div class="card">Qalıq Borc: <b id="totalRemaining">...</b></div>
+
+          <div class="card">Depozit: <b id="totalDeposit">...</b></div>
+
+          <div class="card">
+            Konteyner sayı: <b id="containerCount">...</b>
+            <a href="./konteyner.html" class="card-link">🚢 Konteynerlər</a>
+          </div>
+
+          <div class="card">
+            Bugünkü Əməliyyatlar: <b id="todayOps">...</b>
+            <a href="./kassa_emeliyyat.html" class="card-link"
+              >📅 Günlük Əməliyyatlar</a
+            >
+          </div>
+
+          <div class="card">
+            Yığılan Məbləğ (Kassa): <b id="totalKassa">...</b>
+            <a href="./kassa.html" class="card-link">💰 Kassaya Bax</a>
+          </div>
+        </div>
+
+        <script>
+          if (!localStorage.getItem("appPort2")) {
+            localStorage.setItem("appPort2", "2541");
+          }
+          // 2️⃣ Butonları götür
+          const buttons = document.querySelectorAll(".port_button2");
+          const savedPort = localStorage.getItem("appPort2");
+
+          // 3️⃣ Aktiv buttonu işarələ
+          buttons.forEach((btn) => {
+            if (btn.dataset.port === savedPort) {
+              btn.classList.add("active");
+            }
+          });
+
+          // 4️⃣ Button klik hadisəsi
+          buttons.forEach((button) => {
+            button.addEventListener("click", () => {
+              const port = button.dataset.port;
+              localStorage.setItem("appPort2", port);
+              location.reload(); // 🔁 Səhifəni yenilə
+            });
+          });
+
+          // 5️⃣ API adresini formalaşdır
+          const defaultPort2 = "2541";
+          const currentPort2 = localStorage.getItem("appPort2") || defaultPort2;
+          const API = `http://72.60.37.53:${currentPort2}`;
+
+          async function getDashboardData() {
+            const [statsRes, topDebtorsRes, monthlyRes, kassaRes] =
+              await Promise.all([
+                fetch(`http://72.60.37.53:${currentPort2}/dashboard/stats`),
+                fetch(
+                  `http://72.60.37.53:${currentPort2}/dashboard/top-debtors`
+                ),
+                fetch(
+                  `http://72.60.37.53:${currentPort2}/dashboard/monthly-products`
+                ),
+                fetch(
+                  `http://72.60.37.53:${currentPort2}/dashboard/kassa-summary`
+                ),
+              ]);
+
+            return {
+              stats: await statsRes.json(),
+              topDebtors: await topDebtorsRes.json(),
+              monthlyProducts: await monthlyRes.json(),
+              kassaSummary: await kassaRes.json(),
+            };
+          }
+
+          function formatCurrency(val) {
+            return (
+              Number(val).toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              }) + " $"
+            );
+          }
+
+          function renderStats({ stats, kassaSummary }) {
+            document.getElementById("productCount").textContent =
+              stats.totalProducts;
+            document.getElementById("customerCount").textContent =
+              stats.totalCustomers; // ✅ BURADA GÖRÜNÜR
+            document.getElementById("totalDebt").textContent = formatCurrency(
+              stats.totalDebt
+            );
+            document.getElementById("totalPaid").textContent = formatCurrency(
+              stats.totalPaid
+            );
+            document.getElementById("totalRemaining").textContent =
+              formatCurrency(stats.totalRemaining);
+            document.getElementById("totalDeposit").textContent =
+              formatCurrency(stats.totalDeposit);
+            document.getElementById("containerCount").textContent =
+              stats.totalContainers;
+            document.getElementById("todayOps").textContent = "–"; // buranı ayrıca hesablamaq olar
+            document.getElementById("totalKassa").textContent = formatCurrency(
+              kassaSummary.total
+            );
+          }
+
+          function renderBorcChart(debtors) {
+            if (!Array.isArray(debtors)) {
+              console.error("💥 Top debtors məlumatı düzgün deyil:", debtors);
+              return;
+            }
+
+            const labels = debtors.map(
+              (c) => `${c.istifadeci_adi} (${c.cari_kodu})`
+            );
+            const values = debtors.map((c) => parseFloat(c.qaliq));
+
+            const ctx = document.getElementById("borcChart").getContext("2d");
+
+            new Chart(ctx, {
+              type: "bar",
+              data: {
+                labels,
+                datasets: [
+                  {
+                    label: "Ən Çox Borclu Müştərilər",
+                    data: values,
+                    backgroundColor: [
+                      "rgba(255, 99, 132, 0.6)",
+                      "rgba(54, 162, 235, 0.6)",
+                      "rgba(255, 206, 86, 0.6)",
+                      "rgba(75, 192, 192, 0.6)",
+                      "rgba(153, 102, 255, 0.6)",
+                    ],
+                    borderColor: "rgba(0, 0, 0, 0.1)",
+                    borderWidth: 1,
+                  },
+                ],
+              },
+              options: {
+                responsive: true,
+                scales: {
+                  y: {
+                    beginAtZero: true,
+                    ticks: {
+                      callback: function (value) {
+                        return value.toLocaleString("az-Latn") + " ₼";
+                      },
+                    },
+                  },
+                },
+                plugins: {
+                  legend: {
+                    labels: {
+                      font: {
+                        weight: "bold",
+                      },
+                    },
+                  },
+                },
+              },
+            });
+          }
+
+          function renderMonthlyChart(months) {
+            if (!Array.isArray(months) || months.length < 2) {
+              document
+                .getElementById("monthlyProducts")
+                .insertAdjacentHTML(
+                  "afterend",
+                  "<p style='text-align:center; color:gray; margin-top:1rem'>📭 Aylıq məhsul statistikası üçün kifayət qədər data yoxdur.</p>"
+                );
+              return;
+            }
+
+            const labels = months.map((row) => row.month);
+            const data = months.map((row) => row.count);
+
+            new Chart(document.getElementById("monthlyProducts"), {
+              type: "line",
+              data: {
+                labels,
+                datasets: [
+                  {
+                    label: "Son 6 Aylıq Məhsul Sayı",
+                    data,
+                    fill: false,
+                    borderColor: "rgba(54, 162, 235, 1)",
+                    tension: 0.3,
+                  },
+                ],
+              },
+              options: {
+                responsive: true,
+                scales: {
+                  y: { beginAtZero: true },
+                },
+              },
+            });
+          }
+
+          getDashboardData()
+            .then((data) => {
+              renderStats(data);
+              renderBorcChart(data.topDebtors);
+              renderMonthlyChart(data.monthlyProducts);
+            })
+            .catch((err) => {});
+        </script>
+      </main>
+    </div>
+
+    <script src="../assets/js/access.js"></script>
+    <script type="module">
+      import { applyAccessControl } from "../assets/js/accessControl.js";
+
+      await applyAccessControl(); // 🧠 DİQQƏT: await ilə yüklənməni gözlədirik
+    </script>
+
+    <!-- External Libraries -->
+    <script
+      src="https://kit.fontawesome.com/9aaaecc4d1.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Toastr config -->
+    <script src="../assets/js/toastr-config.js"></script>
+
+    <style>
+      #kontayner_elave_et {
+        background-color: #4caf50; /* yaşıl */
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        margin: 10px 0;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+      }
+
+      #kontayner_elave_et:hover {
+        background-color: #45a049;
+      }
+
+      #kontayner_elave_et:active {
+        background-color: #3e8e41;
+      }
+    </style>
+    <script async>
+      document.addEventListener("DOMContentLoaded", () => {
+        document
+          .getElementById("kontayner_elave_et")
+          .addEventListener("click", async () => {
+            console.log("ok");
+
+            try {
+              // Получаем порт из localStorage или используем значение по умолчанию
+              const currentPort = localStorage.getItem("appPort") || "2540";
+              const response = await fetch(
+                `http://72.60.37.53:${currentPort}/add-container-short`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({}), // əgər data göndərmək lazımdırsa, bura yaz
+                }
+              );
+
+              if (response.ok) {
+                // uğurla əlavə olundu → səhifəni yenilə
+                showSuccess("Yeni konteyner əlavə edildi!");
+                setTimeout(() => {
+                  location.reload();
+                }, 1500);
+              } else {
+                const errorData = await response.json();
+                showError("Server xətası: " + (errorData.error || response.status));
+              }
+            } catch (err) {
+              showError("Serverə qoşulmaq mümkün olmadı: " + err.message);
+              console.error("Error details:", err);
+            }
+          });
+      });
+    </script>
+  </body>
+</html>

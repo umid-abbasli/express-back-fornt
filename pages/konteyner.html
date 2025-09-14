@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page 1</title>
+    <link rel="stylesheet" href="../assets/css/reset.css" />
+    <link
+      rel="stylesheet"
+      href="../node_modules/spectre.css/dist/spectre.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+    <!-- Toastr -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+    <script src="../assets/js/toastr-config.js"></script>
+    <style>
+      button {
+        cursor: pointer;
+      }
+      .dropdown {
+        position: absolute;
+        background: #fff;
+        border: 1px solid #ccc;
+        max-height: 150px;
+        overflow-y: auto;
+        display: none;
+        width: 100%;
+        z-index: 1000;
+      }
+
+      .dropdown-option {
+        padding: 8px 10px;
+        cursor: pointer;
+      }
+
+      .dropdown-option:hover {
+        background: #f0f0f0;
+      }
+
+      .selected-products {
+        margin-top: 10px;
+      }
+
+      .selected-product {
+        display: inline-block;
+        background: #0078d7;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 5px;
+        margin-right: 5px;
+        margin-bottom: 5px;
+      }
+
+      .remove-btn {
+        margin-left: 5px;
+        cursor: pointer;
+        color: #ff4d4d;
+      }
+    </style>
+    <script src="../assets/js/access.js"></script>
+  </head>
+
+  <body>
+    <div class="container">
+      <nav class="sidebar" id="sidebar">
+        <ul>
+          <li class="sidebar_logo">
+            <img src="../assets/img/KARGO-Logo-KARGOOrange.webp" alt="umud abbasli logo" />
+          </li>
+
+          <li data-access="products">
+            <a class="nav-button" href="index.html">
+              <img src="../assets/icons/warehouse.png" alt="" />
+              <span>Esas sehife</span>
+            </a>
+          </li>
+          <li data-access="products">
+            <a class="nav-button" href="page1.html">
+              <img src="../assets/icons/warehouse.png" alt="" />
+              <span>Məhsullar</span>
+            </a>
+          </li>
+
+          <li data-access="customers">
+            <a class="nav-button" href="page2.html">
+              <img src="../assets/icons/clients.png" alt="" />
+              <span>Müştərilər</span>
+            </a>
+          </li>
+          <li data-access="customers-list">
+            <a class="nav-button" href="user-filter.html">
+              <img src="../assets/icons/clients.png" alt="" />
+              <span>Müştəri siyahısı</span>
+            </a>
+          </li>
+
+          <li data-access="kassa">
+            <a class="nav-button" href="kassa.html">
+              <img src="../assets/icons/cash-machine.png" alt="" />
+              <span>Kassa modulu</span>
+            </a>
+          </li>
+          <li data-access="kassa-emeliyyat">
+            <a class="nav-button" href="kassa_emeliyyat.html">
+              <img src="../assets/icons/cash-machine.png" alt="" />
+              <span>Kassa əməliyyatları</span>
+            </a>
+          </li>
+
+          <li data-access="endrim">
+            <a class="nav-button" href="acces.html">
+              <img src="../assets/icons/offer.png" alt="" />
+              <span>İcazələr</span>
+            </a>
+          </li>
+
+          <li data-access="accounting">
+            <a class="nav-button" href="accounting.html">
+              <img src="../assets/icons/accounts.png" alt="" />
+              <span>Mühasibatlıq modulu</span>
+            </a>
+          </li>
+          <li data-access="sirket-xercleri">
+            <a class="nav-button" href="sirket-xercleri.html">
+              <img src="../assets/icons/accounts.png" alt="" />
+              <span>Şirkət xərcləri</span>
+            </a>
+          </li>
+
+          <li data-access="containers" class="konteyner_li">
+            <button class="nav-button konterner_button" data-page="konteyner">
+              <img src="../assets/icons/container.png" alt="" />
+              <span>Konteynerlər</span>
+            </button>
+            <ul>
+              <button class="kontayner_elave_et" id="kontayner_elave_et">
+                Yeni konteyner
+              </button>
+              <li>
+                <a href="konteyner.html"> Konteynerlərin siyahısı </a>
+              </li>
+              <li data-access="container-expenses">
+                <a href="container-expen.html"> Konteynerlərin xərcləri </a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+
+      <main class="content">
+        <div class="head_content">
+          <h1>Expess anbarı Konteynerlər</h1>
+          <p>Anbar idarə etmə sisteminə xoş gəlmisiz 👋</p>
+          <div class="button_group">
+            <button class="port_button" data-port="2540">Guanzhou</button>
+            <button class="port_button" data-port="2530">Yiwu</button>
+            <button class="port_button" data-port="2550">Dubai</button>
+            <button class="port_button" data-port="2520">Türkiyə</button>
+          </div>
+        </div>
+
+        <style>
+          .button_group {
+            display: flex;
+            gap: 10px;
+          }
+
+          .port_button {
+            padding: 8px 16px;
+            font-size: 16px;
+            background-color: white;
+            color: black;
+            border: 2px solid #4caf50;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+          }
+
+          .port_button.active {
+            background-color: #4caf50;
+            color: white;
+          }
+        </style>
+
+        <script>
+          // Yalnız appPort localStorage-da yoxdursa, default 2540 olaraq təyin et
+          if (!localStorage.getItem("appPort")) {
+            localStorage.setItem("appPort", "2540");
+          }
+        </script>
+        <div style="margin-bottom: 20px">
+          <form id="limitForm">
+            <label for="limitInput">📦 Göstəriləcək konteyner sayı:</label>
+            <input
+              type="number"
+              id="limitInput"
+              value="200"
+              min="1"
+              style="width: 80px"
+            />
+            <button type="submit">Göstər</button>
+          </form>
+          <div id="containerCount"></div>
+        </div>
+
+        <style>
+          #limitForm {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #ffffff;
+            margin-top: 25px;
+            padding: 12px 18px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            max-width: fit-content;
+          }
+
+          #limitForm label {
+            font-weight: 500;
+            color: #333;
+          }
+
+          #limitInput {
+            padding: 6px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            width: 100px;
+            font-size: 14px;
+          }
+
+          #limitForm button {
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            padding: 7px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s ease;
+          }
+
+          #limitForm button:hover {
+            background-color: #1b5e20;
+          }
+        </style>
+
+        <div class="head_buttons_all containers_buttons">
+          <button id="save_btn" style="display: none">Yadda Saxla</button>
+        </div>
+        <div id="excel-like-table"></div>
+
+        <div class="container_product">
+          <h4>Konteyner nömrəsi <span id="container_name"></span></h4>
+          <div id="products_in_container"></div>
+        </div>
+        <div class="modal modal-lg" id="add_product">
+          <a href="#close" class="modal-overlay" aria-label="Close"></a>
+          <div class="modal_container modal-container">
+            <div class="modal-header">
+              <a
+                href="#close"
+                class="btn btn-clear float-right"
+                aria-label="Close"
+              ></a>
+              <div class="modal-title h5">Konteyner əlavə et</div>
+            </div>
+            <div class="modal-body">
+              <div class="content">
+                <form
+                  action=""
+                  id="add_kon_form"
+                  class="add_user_form add_product_form"
+                >
+                  <div class="product_code_div">
+                    <input type="text" name="konCode" required id="konCode" />
+                    <span id="kon_code_span" class="product_code_span"
+                      >Konteyner kodu</span
+                    >
+                    <p
+                      id="create_kon_code"
+                      class="product_creating_button create_kon_code"
+                    >
+                      Kod yarat
+                    </p>
+                  </div>
+                  <label for="" class="container_product">
+                    <input
+                      type="text"
+                      id="selected-products"
+                      class="hidden_input"
+                      readonly
+                      name="products_in_container"
+                    />
+                    <input
+                      type="text"
+                      class="search_product_code"
+                      placeholder="Məhsul kodu"
+                    />
+                    <ul></ul>
+                  </label>
+                  <div
+                    id="selected-products_div"
+                    class="selected-products"
+                  ></div>
+                  <input
+                    type="text"
+                    value="14 Gün"
+                    class="hidden_input"
+                    id="estimated_delivery_time"
+                    name="estimated_delivery_time"
+                  />
+                  <button type="submit">Göndər</button>
+                </form>
+              </div>
+            </div>
+            <div class="modal-footer"></div>
+          </div>
+        </div>
+        <div class="modal modal-lg" id="edit_container_product">
+          <a href="#close" class="modal-overlay" aria-label="Close"></a>
+          <div class="modal_container modal-container">
+            <div class="modal-header">
+              <a
+                href="#close"
+                class="btn btn-clear float-right"
+                aria-label="Close"
+              ></a>
+              <div class="modal-title h5">Məhsul əlavə et</div>
+            </div>
+            <div class="modal-body">
+              <div class="content">
+                <form
+                  action=""
+                  id="add_kon_form"
+                  class="add_user_form add_product_form"
+                >
+                  <div class="product_code_div">
+                    <input type="text" name="konCode" required id="konCode" />
+                    <span id="kon_code_span" class="product_code_span"
+                      >Konteyner kodu</span
+                    >
+                    <p
+                      id="create_kon_code"
+                      class="product_creating_button create_kon_code"
+                    >
+                      Kod yarat
+                    </p>
+                  </div>
+                  <label for="" class="container_product">
+                    <input
+                      type="text"
+                      id="selected-products"
+                      class="hidden_input"
+                      readonly
+                      name="products_in_container"
+                    />
+                    <input
+                      type="text"
+                      class="search_product_code"
+                      placeholder="Məhsul kodu"
+                    />
+                    <ul></ul>
+                  </label>
+                  <div
+                    id="selected-products_div"
+                    class="selected-products"
+                  ></div>
+                  <input
+                    type="text"
+                    value="14 Gün"
+                    id="estimated_delivery_time"
+                    name="estimated_delivery_time"
+                  />
+                  <button type="submit">Göndər</button>
+                </form>
+              </div>
+            </div>
+            <div class="modal-footer"></div>
+          </div>
+        </div>
+        
+
+        <!-- <script>
+                async function fetchContainers() {
+                    try {
+                        const response = await fetch("http://umudabbasli.online:3150/get-containers");
+                        const containers = await response.json();
+
+                        if (response.ok) {
+                            const tableBody = document.getElementById("kon-table-body");
+                            tableBody.innerHTML = ""; // Clear existing rows
+
+                            containers.forEach((container) => {
+                                const row = document.createElement("tr");
+
+                                // Create table cells for each field
+                                const tdCode = document.createElement("td");
+                                tdCode.textContent = container.container_code;
+                                row.appendChild(tdCode);
+
+                                const tdProducts = document.createElement("td");
+                                tdProducts.textContent = container.products_in_container;
+                                row.appendChild(tdProducts);
+
+                                const tdDepartureDate = document.createElement("td");
+                                tdDepartureDate.textContent = container.departure_date;
+                                row.appendChild(tdDepartureDate);
+
+                                const tdEstimatedDelivery = document.createElement("td");
+                                tdEstimatedDelivery.textContent = container.estimated_delivery_time;
+                                row.appendChild(tdEstimatedDelivery);
+
+                                tableBody.appendChild(row); // Add the row to the table body
+                            });
+                        } else {
+                            console.error("Error fetching containers:", containers.error);
+                        }
+                    } catch (error) {
+                        console.error("Error fetching containers:", error);
+                    }
+                }
+
+                // Call the function to fetch and display containers when the page loads
+                window.onload = fetchContainers;
+                document.addEventListener("DOMContentLoaded", async () => {
+                    const productInput = document.querySelector(".search_product_code"); // Input field for searching
+                    const hiddenInput = document.getElementById("selected-products"); // Hidden input to store selected product codes
+                    const productList = document.querySelector(".container_product ul"); // Product list dropdown
+                    const selectedProductsDiv = document.getElementById("selected-products_div"); // Selected products display
+                    let allProducts = []; // Stores all products
+                    let selectedProducts = []; // Stores selected product codes
+
+                    // ✅ Fetch all product codes from the server
+                    async function fetchAllProducts() {
+                        try {
+                            const response = await fetch("http://umudabbasli.online:3150/get-products-codes");
+                            if (!response.ok) throw new Error(`Failed to fetch: ${response.statusText}`);
+
+                            const data = await response.json();
+                            console.log("Fetched Data:", data);
+
+                            if (data.users && Array.isArray(data.users)) {
+                                allProducts = data.users.map(product => product.product_code);
+                            } else {
+                                console.error("Unexpected data format:", data);
+                            }
+                        } catch (error) {
+                            console.error("Error fetching product codes:", error);
+                        }
+                    }
+
+                    // ✅ Open dropdown when clicking the input
+                    productInput.addEventListener("focus", () => {
+                        renderProductList(allProducts);
+                    });
+
+                    // ✅ Show filtered products in the dropdown
+                    productInput.addEventListener("input", () => {
+                        const searchQuery = productInput.value.toLowerCase();
+                        const filteredProducts = allProducts.filter(product => product.toLowerCase().includes(searchQuery));
+                        renderProductList(filteredProducts);
+                    });
+
+                    // ✅ Render product list in dropdown
+                    function renderProductList(products) {
+                        productList.innerHTML = ""; // Clear previous list
+                        if (products.length === 0) {
+                            productList.style.display = "none"; // Hide if no matches
+                            return;
+                        }
+
+                        products.forEach(product => {
+                            const li = document.createElement("li");
+                            li.textContent = product;
+                            li.classList.add("dropdown-item");
+                            li.addEventListener("click", (event) => {
+                                event.stopPropagation(); // Prevent input blur
+                                selectProduct(product);
+                            });
+                            productList.appendChild(li);
+                        });
+
+                        productList.style.display = "block"; // Show dropdown
+                    }
+
+                    // ✅ Select a product and keep dropdown open
+                    function selectProduct(product) {
+                        if (!selectedProducts.includes(product)) {
+                            selectedProducts.push(product);
+                            updateSelectedProductsUI();
+                        }
+                    }
+
+                    // ✅ Remove a selected product
+                    function removeSelectedProduct(product) {
+                        selectedProducts = selectedProducts.filter(p => p !== product);
+                        updateSelectedProductsUI();
+                    }
+
+                    // ✅ Update selected products UI
+                    function updateSelectedProductsUI() {
+                        hiddenInput.value = selectedProducts.join(", "); // Update hidden input
+                        console.log("Hidden Input Value:", hiddenInput.value);
+
+                        // Clear and update selected products div
+                        selectedProductsDiv.innerHTML = "";
+                        selectedProducts.forEach(product => {
+                            const productTag = document.createElement("div");
+                            productTag.classList.add("selected-product-item");
+                            productTag.textContent = product;
+
+                            // Create remove button (X)
+                            const removeBtn = document.createElement("span");
+                            removeBtn.textContent = " ×";
+                            removeBtn.classList.add("remove-product");
+                            removeBtn.addEventListener("click", (event) => {
+                                event.stopPropagation(); // Prevent input blur
+                                removeSelectedProduct(product);
+                            });
+
+                            productTag.appendChild(removeBtn);
+                            selectedProductsDiv.appendChild(productTag);
+                        });
+
+                        productInput.value = ""; // Clear search input for new entries
+                        renderProductList(allProducts); // Keep dropdown open
+                    }
+
+                    // ✅ Hide dropdown when clicking outside
+                    document.addEventListener("click", (event) => {
+                        if (!productInput.contains(event.target) && !productList.contains(event.target)) {
+                            productList.style.display = "none";
+                        }
+                    });
+
+                    // ✅ Fetch product list on page load
+                    await fetchAllProducts();
+                });
+                document.addEventListener("DOMContentLoaded", () => {
+                    const form = document.getElementById("add_kon_form"); // Get form
+                    const konCodeInput = document.getElementById("konCode"); // Container code input
+                    const productsInput = document.getElementById("selected-products"); // Hidden products input
+                    const estimated_delivery_time_input = document.getElementById("estimated_delivery_time");
+                    form.addEventListener("submit", async (event) => {
+                        event.preventDefault(); // Prevent page reload
+
+                        // ✅ Validate form fields
+                        const konCode = konCodeInput.value.trim();
+                        const productsInContainer = productsInput.value.trim();
+                        const estimated_delivery_time = estimated_delivery_time_input.value
+                        if (!konCode || !productsInContainer) {
+                            alert("Lütfən konteyner kodunu və məhsulları seçin!");
+                            return;
+                        }
+
+                        // ✅ Prepare the request payload
+                        const requestData = {
+                            konCode: konCode,
+                            estimated_delivery_time: estimated_delivery_time,
+                            products_in_container: productsInContainer.split(",") // Convert string to array
+                        };
+
+                        try {
+                            // ✅ Send form data to Express.js backend
+                            const response = await fetch("http://umudabbasli.online:3150/add-kontainer", {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json"
+                                },
+                                body: JSON.stringify(requestData)
+                            });
+
+                            // ✅ Parse the response
+                            const result = await response.json();
+                            if (response.ok) {
+                                alert("Konteyner uğurla əlavə edildi!");
+                                console.log("Server Response:", result);
+
+                                // ✅ Reset form after success
+                                form.reset();
+                                document.getElementById("selected-products_div").innerHTML = ""; // Clear selected products
+                                productsInput.value = ""; // Clear hidden input
+                            } else {
+                                alert(`Xəta: ${result.error}`);
+                            }
+                        } catch (error) {
+                            console.error("Error submitting form:", error);
+                            alert("Xəta baş verdi, lütfən yenidən cəhd edin!");
+                        }
+                    });
+                });
+
+            </script> -->
+      </main>
+    </div>
+
+    <script src="../assets/js/konteyner.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script defer>
+      document
+        .getElementById("kontayner_elave_et")
+        .addEventListener("click", async () => {
+          console.log("ok");
+
+          try {
+            // Получаем порт из localStorage или используем значение по умолчанию
+            const currentPort = localStorage.getItem("appPort") || "2540";
+            const response = await fetch(
+              `http://72.60.37.53:${currentPort}/add-container-short`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({}), // əgər data göndərmək lazımdırsa, bura yaz
+              }
+            );
+
+            if (response.ok) {
+              // uğurla əlavə olundu → səhifəni yenilə
+              showSuccess("Yeni konteyner əlavə edildi!");
+              setTimeout(() => {
+                location.reload();
+              }, 1500);
+            } else {
+              const errorData = await response.json();
+              showError("Server xətası: " + (errorData.error || response.status));
+            }
+          } catch (err) {
+            showError("Serverə qoşulmaq mümkün olmadı: " + err.message);
+            console.error("Error details:", err);
+          }
+        });
+    </script>
+    <style>
+      #kontayner_elave_et {
+        background-color: #4caf50; /* yaşıl */
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        margin: 10px 0;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+      }
+
+      #kontayner_elave_et:hover {
+        background-color: #45a049;
+      }
+
+      #kontayner_elave_et:active {
+        background-color: #3e8e41;
+      }
+    </style>
+  </body>
+</html>

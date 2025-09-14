@@ -1,0 +1,103 @@
+<ul>
+  <li class="sidebar_logo">
+    <img src="../assets/img/KARGO-Logo-KARGOOrange.webp" alt="umud abbasli logo" />
+  </li>
+
+  <li data-access="products">
+    <a class="nav-button" href="index.html">
+      <img src="../assets/icons/warehouse.png" alt="" />
+      <span>Esas sehife</span>
+    </a>
+  </li>
+  <li data-access="products">
+    <a class="nav-button" href="page1.html">
+      <img src="../assets/icons/warehouse.png" alt="" />
+      <span>Məhsullar</span>
+    </a>
+  </li>
+
+  <li data-access="customers">
+    <a class="nav-button" href="page2.html">
+      <img src="../assets/icons/clients.png" alt="" />
+      <span>Müştərilər</span>
+    </a>
+  </li>
+  <li data-access="customers-list">
+    <a class="nav-button" href="user-filter.html">
+      <img src="../assets/icons/clients.png" alt="" />
+      <span>Müştəri siyahısı</span>
+    </a>
+  </li>
+
+  <li data-access="kassa">
+    <a class="nav-button" href="kassa.html">
+      <img src="../assets/icons/cash-machine.png" alt="" />
+      <span>Kassa modulu</span>
+    </a>
+  </li>
+  <li data-access="kassa-emeliyyat">
+    <a class="nav-button" href="kassa_emeliyyat.html">
+      <img src="../assets/icons/cash-machine.png" alt="" />
+      <span>Kassa əməliyyatları</span>
+    </a>
+  </li>
+
+  <li data-access="endrim">
+    <a class="nav-button" href="acces.html">
+      <img src="../assets/icons/offer.png" alt="" />
+      <span>İcazələr</span>
+    </a>
+  </li>
+
+  <li data-access="accounting">
+    <a class="nav-button" href="accounting.html">
+      <img src="../assets/icons/accounts.png" alt="" />
+      <span>Mühasibatlıq modulu</span>
+    </a>
+  </li>
+  <li data-access="sirket-xercleri">
+    <a class="nav-button" href="sirket-xercleri.html">
+      <img src="../assets/icons/accounts.png" alt="" />
+      <span>Şirkət xərcləri</span>
+    </a>
+  </li>
+
+  <li data-access="containers" class="konteyner_li">
+    <button class="nav-button konterner_button" data-page="konteyner">
+      <img src="../assets/icons/container.png" alt="" />
+      <span>Konteynerlər</span>
+    </button>
+    <ul>
+      <button class="kontayner_elave_et" id="kontayner_elave_et">
+        Yeni konteyner
+      </button>
+      <li>
+        <a href="konteyner.html"> Konteynerlərin siyahısı </a>
+      </li>
+      <li data-access="container-expenses">
+        <a href="container-expen.html"> Konteynerlərin xərcləri </a>
+      </li>
+    </ul>
+  </li>
+</ul>
+<style>
+      #kontayner_elave_et {
+        background-color: #4caf50; /* yaşıl */
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        margin: 10px 0;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+      }
+
+      #kontayner_elave_et:hover {
+        background-color: #45a049;
+      }
+
+      #kontayner_elave_et:active {
+        background-color: #3e8e41;
+      }
+    </style>

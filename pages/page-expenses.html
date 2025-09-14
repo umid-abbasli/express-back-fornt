@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="az">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Məhsul Xərcləri</title>
+
+    <link rel="stylesheet" href="../assets/css/reset.css" />
+    <link
+      rel="stylesheet"
+      href="../node_modules/spectre.css/dist/spectre.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/excel-style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+  </head>
+
+  <body>
+    <div class="container">
+      <nav class="sidebar">
+        <ul>
+          <li class="sidebar_logo">
+            <img src="../assets/img/KARGO-Logo-KARGOOrange.webp" alt="umud abbasli logo" />
+          </li>
+          <li>
+            <a class="nav-button" href="index.html" data-page="main">
+              <img src="../assets/icons/home_icon.png" alt="" />
+              <span>Ana səhifə</span></a
+            >
+          </li>
+          <li>
+            <a class="nav-button" href="page1.html" data-page="inventory">
+              <img src="../assets/icons/warehouse.png" alt="" />
+              <span>Məhsullar</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-button" href="page-expenses.html" data-page="clients">
+              <img src="../assets/icons/product.png" alt="" />
+              <span>Mehsul xərcləri</span>
+            </a>
+          </li>
+          <li>
+            <a
+              class="nav-button"
+              href="mehsul-hesabat.html"
+              data-page="clients"
+            >
+              <img src="../assets/icons/product.png" alt="" />
+              <span>Mehsul Hesabatı</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-button" href="page2.html" data-page="clients">
+              <img src="../assets/icons/clients.png" alt="" />
+              <span>Müştərilər</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-button" href="kassa.html" data-page="clients">
+              <img src="../assets/icons/cash-machine.png" alt="" />
+              <span>Kassa modulu</span>
+            </a>
+          </li>
+          <!-- <li>
+          <a class="nav-button" href="page-expenses.html" data-page="clients">
+            <img src="../assets/icons/clients.png" alt="" />
+            <span>Mehsul xercleri</span>
+          </a>
+        </li> -->
+          <!-- <li>
+          <button class="nav-button" data-page="cashier">
+              <img src="../assets/icons/clients.png" alt="">
+              <span>Müştərilər</span>
+          </button>
+        </li> -->
+        <!-- <li>
+            <a class="nav-button" href="accounting.html" data-page="clients">
+              <img src="../assets/icons/accounts.png" alt="" />
+              <span>Mühasibatlıq modulu</span>
+            </a>
+          </li> -->
+          <li class="konteyner_li">
+            <button class="nav-button konterner_button" data-page="konteyner">
+              <img src="../assets/icons/container.png" alt="" />
+              <span>Konteynerlər</span>
+            </button>
+            <ul>
+              <li>
+                <button class="kontayner_elave_et" id="kontayner_elave_et">
+                  Yeni konteyner
+                </button>
+              </li>
+              <li>
+                <a href="konteyner.html"> Konteynerlərin siyahısı </a>
+              </li>
+              <li>
+                <a href="container-expen.html"> Konteynerlərin xərcləri </a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+      <main class="content">
+        <div class="head_content">
+          <h1>Məhsul Xərcləri</h1>
+          <p>Anbar xərcləri idarəetmə sistemi 👋</p>
+        </div>
+
+        <h4>Xərcləri Dəyiş</h4>
+
+        <div class="head_buttons_all">
+          <button class="btn btn-green" id="save_expenses_btn">
+            💾 Xərcləri Yadda Saxla
+          </button>
+        </div>
+        <div
+          class="pagination-controls"
+          style="margin-top: 20px; text-align: center"
+        >
+          <button
+            id="prev-page"
+            class="pagination-btn"
+            style="padding: 6px 12px; margin-right: 10px"
+          >
+            <i class="fa-solid fa-angle-left"></i>
+          </button>
+          <span id="page-info">Səhifə 1</span>
+          <button
+            id="next-page"
+            class="pagination-btn"
+            style="padding: 6px 12px; margin-left: 10px"
+          >
+            <i class="fa-solid fa-angle-right"></i>
+          </button>
+        </div>
+
+        <div class="excel_style_table" id="expenses_table">
+          <div id="expenses-table"></div>
+        </div>
+      </main>
+    </div>
+
+    <script
+      src="https://kit.fontawesome.com/9aaaecc4d1.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="../assets/js/audit-expenses.js"></script>
+    <!-- Toastr -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+    <script src="../assets/js/toastr-config.js"></script>
+    <script defer>
+      document
+        .getElementById("kontayner_elave_et")
+        .addEventListener("click", async () => {
+          console.log("ok");
+
+          try {
+            // Получаем порт из localStorage или используем значение по умолчанию
+            const currentPort = localStorage.getItem("appPort") || "2540";
+            const response = await fetch(
+              `http://72.60.37.53:${currentPort}/add-container-short`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({}), // əgər data göndərmək lazımdırsa, bura yaz
+              }
+            );
+
+            if (response.ok) {
+              // uğurla əlavə olundu → səhifəni yenilə
+              showSuccess("Yeni konteyner əlavə edildi!");
+              setTimeout(() => {
+                location.reload();
+              }, 1500);
+            } else {
+              const errorData = await response.json();
+              showError("Server xətası: " + (errorData.error || response.status));
+            }
+          } catch (err) {
+            showError("Serverə qoşulmaq mümkün olmadı: " + err.message);
+            console.error("Error details:", err);
+          }
+        });
+    </script>
+    <style>
+      #kontayner_elave_et {
+        background-color: #4caf50; /* yaşıl */
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        margin: 10px 0;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+      }
+
+      #kontayner_elave_et:hover {
+        background-color: #45a049;
+      }
+
+      #kontayner_elave_et:active {
+        background-color: #3e8e41;
+      }
+    </style>
+  </body>
+</html>
